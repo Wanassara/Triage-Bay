@@ -1,0 +1,2026 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Triage Bay</title>
+</head>
+<body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  :root{
+    --bg:#F4F6F5;
+    --surface:#FFFFFF;
+    --surface-alt:#EAF0EE;
+    --surface-alt-hover:#DFEAE6;
+    --ink:#16232C;
+    --ink-soft:#4B5B60;
+    --ink-faint:#7C8B8E;
+    --line:#D8E0DE;
+    --accent:#2C6E68;
+    --accent-ink:#FFFFFF;
+    --accent-soft:#DCEAE8;
+    --green:#2F8F5B;
+    --green-soft:#E3F3EA;
+    --amber:#B9791A;
+    --amber-soft:#FBEEDC;
+    --red:#C1432E;
+    --red-soft:#FBE7E2;
+    --shadow:rgba(22,35,44,0.08);
+    --focus:#2C6E68;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0F1A20;
+      --surface:#16232C;
+      --surface-alt:#1D2C34;
+      --surface-alt-hover:#25373F;
+      --ink:#E7EEEC;
+      --ink-soft:#A9B8B6;
+      --ink-faint:#748583;
+      --line:#2A3A41;
+      --accent:#5BBAAF;
+      --accent-ink:#06201D;
+      --accent-soft:#16332F;
+      --green:#5BC98A;
+      --green-soft:#163827;
+      --amber:#E0A64A;
+      --amber-soft:#3A2C14;
+      --red:#E2685A;
+      --red-soft:#3A1E1A;
+      --shadow:rgba(0,0,0,0.45);
+      --focus:#7DD2C7;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0F1A20;
+    --surface:#16232C;
+    --surface-alt:#1D2C34;
+    --surface-alt-hover:#25373F;
+    --ink:#E7EEEC;
+    --ink-soft:#A9B8B6;
+    --ink-faint:#748583;
+    --line:#2A3A41;
+    --accent:#5BBAAF;
+    --accent-ink:#06201D;
+    --accent-soft:#16332F;
+    --green:#5BC98A;
+    --green-soft:#163827;
+    --amber:#E0A64A;
+    --amber-soft:#3A2C14;
+    --red:#E2685A;
+    --red-soft:#3A1E1A;
+    --shadow:rgba(0,0,0,0.45);
+    --focus:#7DD2C7;
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"IBM Plex Sans","IBM Plex Sans Thai",-apple-system,"Noto Sans Thai",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{ text-wrap:balance; margin:0; }
+  .mono{ font-family:"IBM Plex Mono","SF Mono",monospace; font-variant-numeric:tabular-nums; }
+  a{ color:inherit; }
+  button{ font-family:inherit; }
+  :focus-visible{ outline:2px solid var(--focus); outline-offset:2px; }
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.01ms !important; transition-duration:0.01ms !important; }
+  }
+
+  .app{ max-width:960px; margin:0 auto; padding:28px 20px 80px; }
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    display:flex; align-items:flex-start; justify-content:space-between;
+    gap:16px; margin-bottom:16px; padding-bottom:16px;
+    border-bottom:1px solid var(--line);
+  }
+  .brand{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .brand-name{ font-size:22px; font-weight:700; letter-spacing:-0.01em; }
+  .brand-sub{ font-size:12.5px; color:var(--ink-faint); }
+  .topbar-right{
+    font-size:12px; color:var(--ink-faint); text-align:right;
+    display:flex; flex-direction:column; align-items:flex-end; gap:8px; flex-shrink:0;
+  }
+  .lang-toggle{
+    display:inline-flex; border:1.5px solid var(--line); border-radius:8px;
+    overflow:hidden; background:var(--surface);
+  }
+  .lang-btn{
+    border:none; background:transparent; color:var(--ink-soft); cursor:pointer;
+    padding:6px 13px; font-size:12.5px; font-weight:700; letter-spacing:.02em;
+  }
+  .lang-btn + .lang-btn{ border-left:1.5px solid var(--line); }
+  .lang-btn:hover{ background:var(--surface-alt); }
+  .lang-btn[aria-pressed="true"]{ background:var(--accent); color:var(--accent-ink); }
+  @media (max-width:560px){
+    .topbar{ flex-direction:column; }
+    .topbar-right{ align-items:flex-start; text-align:left; }
+  }
+
+  .tabs{ display:flex; gap:8px; margin-bottom:22px; flex-wrap:wrap; }
+  .tab-btn{
+    padding:8px 16px; border-radius:8px; border:1px solid var(--line);
+    background:var(--surface); color:var(--ink-soft); font-weight:600;
+    font-size:13px; cursor:pointer;
+  }
+  .tab-btn:hover{ background:var(--surface-alt); }
+  .tab-btn.active{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+
+  /* ---------- view switching ---------- */
+  .view{ display:none; }
+  .view.active{ display:block; }
+
+  /* ---------- home / about ---------- */
+  .lede{
+    font-size:15.5px; line-height:1.65; color:var(--ink-soft);
+    max-width:62ch; margin:0 0 22px;
+  }
+  details.model-info{
+    background:var(--surface); border:1px solid var(--line); border-radius:10px;
+    padding:4px 16px; margin-bottom:28px;
+  }
+  details.model-info summary{
+    cursor:pointer; padding:12px 0; font-weight:600; font-size:14px;
+    list-style:none; display:flex; align-items:center; gap:8px;
+  }
+  details.model-info summary::-webkit-details-marker{ display:none; }
+  details.model-info summary::before{ content:"▸"; color:var(--accent); transition:transform .15s; }
+  details.model-info[open] summary::before{ transform:rotate(90deg); }
+  .axis-grid{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding:2px 0 16px;
+  }
+  @media (max-width:520px){ .axis-grid{ grid-template-columns:1fr; } }
+  .axis-card{
+    background:var(--surface-alt); border-radius:8px; padding:12px 14px;
+  }
+  .axis-card .pts{ font-family:"IBM Plex Mono",monospace; font-size:20px; font-weight:600; color:var(--accent); }
+  .axis-card .name{ font-size:12.5px; color:var(--ink-soft); margin-top:2px; }
+  .model-note{ font-size:12.5px; color:var(--ink-faint); line-height:1.6; padding-bottom:14px; }
+
+  .section-label{
+    font-family:"IBM Plex Sans Condensed","IBM Plex Sans Thai",sans-serif; font-weight:600;
+    text-transform:uppercase; letter-spacing:.08em; font-size:12px;
+    color:var(--ink-faint); margin-bottom:12px;
+  }
+
+  /* ---------- case manager grid ---------- */
+  .case-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    gap:14px; margin-bottom:8px;
+  }
+  .case-card{
+    position:relative; background:var(--surface); border:1px solid var(--line);
+    border-radius:12px; padding:18px; text-align:left; cursor:pointer;
+    box-shadow:0 1px 2px var(--shadow); transition:transform .12s, box-shadow .12s;
+  }
+  .case-card:hover:not(.locked){ transform:translateY(-2px); box-shadow:0 6px 16px var(--shadow); }
+  .case-card.locked{ cursor:not-allowed; opacity:.55; }
+  .tier-stripe{ position:absolute; top:0; left:0; right:0; height:5px; border-radius:12px 12px 0 0; }
+  .tier-stripe.green{ background:var(--green); }
+  .tier-stripe.amber{ background:var(--amber); }
+  .tier-stripe.red{ background:var(--red); }
+  .case-top{ display:flex; justify-content:space-between; align-items:flex-start; margin-top:6px; }
+  .tier-pill{
+    font-family:"IBM Plex Sans Condensed","IBM Plex Sans Thai",sans-serif; font-weight:600; font-size:11px;
+    text-transform:uppercase; letter-spacing:.06em; padding:3px 9px; border-radius:20px;
+  }
+  .tier-pill.green{ background:var(--green-soft); color:var(--green); }
+  .tier-pill.amber{ background:var(--amber-soft); color:var(--amber); }
+  .tier-pill.red{ background:var(--red-soft); color:var(--red); }
+  .case-title{ font-size:16px; font-weight:600; margin-top:10px; }
+  .case-sub{ font-size:12.5px; color:var(--ink-faint); margin-top:2px; }
+  .case-cc{ font-size:13px; color:var(--ink-soft); margin-top:10px; line-height:1.5; }
+  .case-foot{ display:flex; justify-content:space-between; align-items:center; margin-top:14px; gap:8px; }
+  .grade-chip{
+    font-family:"IBM Plex Mono",monospace; font-weight:600; font-size:13px;
+    padding:3px 9px; border-radius:6px; background:var(--accent-soft); color:var(--accent);
+  }
+  .lock-note{ font-size:12px; color:var(--ink-faint); }
+
+  /* ---------- exam room ---------- */
+  .exam-header{
+    display:flex; justify-content:space-between; align-items:flex-start;
+    gap:16px; margin-bottom:16px;
+  }
+  .patient-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:12px;
+    padding:16px 18px; flex:1;
+  }
+  .patient-name{ font-size:17px; font-weight:700; }
+  .patient-meta{ font-size:12.5px; color:var(--ink-faint); margin-top:3px; }
+  .patient-cc{ margin-top:10px; font-size:14px; color:var(--ink-soft); line-height:1.55; }
+  .patient-cc b{ color:var(--ink); }
+  .timer-box{
+    background:var(--ink); color:var(--bg); border-radius:12px; padding:14px 18px;
+    text-align:center; min-width:104px;
+  }
+  .timer-box .t{ font-family:"IBM Plex Mono",monospace; font-size:22px; font-weight:600; }
+  .timer-box .l{ font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; opacity:.7; margin-top:2px; }
+
+  .exam-body{ display:grid; grid-template-columns:1fr 240px; gap:18px; align-items:start; }
+  @media (max-width:720px){ .exam-body{ grid-template-columns:1fr; } }
+
+  .instrument-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+  @media (max-width:480px){ .instrument-grid{ grid-template-columns:1fr; } }
+  .instrument{
+    background:var(--surface); border:1px solid var(--line); border-radius:10px;
+    padding:0; overflow:hidden;
+  }
+  .instrument > button{
+    width:100%; text-align:left; background:none; border:none; padding:13px 14px;
+    display:flex; justify-content:space-between; align-items:center; cursor:pointer;
+    color:var(--ink); font-size:13.5px; font-weight:600;
+  }
+  .instrument > button:hover{ background:var(--surface-alt); }
+  .instrument .status-dot{
+    width:7px; height:7px; border-radius:50%; background:var(--line); flex-shrink:0; margin-left:8px;
+  }
+  .instrument.viewed .status-dot{ background:var(--accent); }
+  .instrument .panel{
+    display:none; padding:2px 14px 14px; font-size:13px; color:var(--ink-soft); line-height:1.7;
+    border-top:1px solid var(--line); background:var(--surface-alt);
+  }
+  .instrument.open .panel{ display:block; }
+  .instrument .panel .row{ display:flex; justify-content:space-between; gap:10px; padding:3px 0; }
+  .instrument .panel .row span:first-child{ color:var(--ink-faint); }
+  .instrument .panel .row span:last-child{ font-family:"IBM Plex Mono","IBM Plex Sans Thai",monospace; font-weight:600; color:var(--ink); text-align:right; }
+  .instrument .panel .free{ padding:6px 0 2px; }
+  .allergy-flag{
+    display:inline-block; margin-top:6px; background:var(--red-soft); color:var(--red);
+    font-size:11.5px; font-weight:700; padding:2px 8px; border-radius:5px;
+    text-transform:uppercase; letter-spacing:.04em;
+  }
+
+  .log-panel{
+    background:var(--surface); border:1px solid var(--line); border-radius:10px;
+    padding:14px; font-size:12px; color:var(--ink-soft); max-height:400px; overflow-y:auto;
+  }
+  .log-panel h3{ font-size:11.5px; text-transform:uppercase; letter-spacing:.07em; color:var(--ink-faint); margin-bottom:8px; }
+  .log-entry{ display:flex; gap:8px; padding:4px 0; border-bottom:1px dashed var(--line); }
+  .log-entry:last-child{ border-bottom:none; }
+  .log-entry .lt{ font-family:"IBM Plex Mono",monospace; color:var(--ink-faint); flex-shrink:0; }
+  .log-empty{ color:var(--ink-faint); font-style:italic; }
+
+  /* ---------- submission ---------- */
+  .submit-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:12px;
+    padding:20px; margin-top:18px;
+  }
+  .field{ margin-bottom:18px; }
+  .field-label{ font-size:13px; font-weight:600; margin-bottom:8px; display:block; }
+  .field-hint{ font-size:11.5px; color:var(--ink-faint); margin-top:5px; line-height:1.5; }
+  .severity-choices{ display:flex; gap:8px; flex-wrap:wrap; }
+  .sev-btn{
+    flex:1; min-width:110px; padding:11px 10px; border-radius:8px; border:1.5px solid var(--line);
+    background:var(--surface); cursor:pointer; font-weight:600; font-size:13px; color:var(--ink-soft);
+    display:flex; align-items:center; justify-content:center; gap:7px; transition:border-color .12s;
+  }
+  .sev-btn .dot{ width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+  .sev-btn[data-sev="green"] .dot{ background:var(--green); }
+  .sev-btn[data-sev="amber"] .dot{ background:var(--amber); }
+  .sev-btn[data-sev="red"] .dot{ background:var(--red); }
+  .sev-btn.selected{ border-color:var(--accent); color:var(--ink); background:var(--accent-soft); }
+  select, textarea{
+    width:100%; border:1.5px solid var(--line); border-radius:8px; background:var(--surface);
+    color:var(--ink); font-family:inherit; font-size:13.5px; padding:10px 12px;
+  }
+  textarea{ resize:vertical; min-height:90px; line-height:1.55; }
+  .char-count{ font-size:11.5px; color:var(--ink-faint); margin-top:5px; text-align:right; }
+  .verify-btn{
+    width:100%; padding:13px; border-radius:9px; border:none; background:var(--accent);
+    color:var(--accent-ink); font-weight:700; font-size:14.5px; cursor:pointer;
+  }
+  .verify-btn:disabled{ background:var(--surface-alt); color:var(--ink-faint); cursor:not-allowed; }
+
+  /* ---------- summary ---------- */
+  .summary-head{ display:flex; align-items:center; gap:18px; margin-bottom:22px; flex-wrap:wrap; }
+  .grade-big{
+    font-family:"IBM Plex Mono",monospace; font-weight:700; font-size:44px; line-height:1;
+    background:var(--accent-soft); color:var(--accent); border-radius:14px; padding:14px 20px;
+  }
+  .score-total{ font-size:14px; color:var(--ink-soft); }
+  .score-total b{ font-size:20px; color:var(--ink); font-family:"IBM Plex Mono",monospace; }
+
+  .axis-results{ display:flex; flex-direction:column; gap:10px; margin-bottom:22px; }
+  .axis-result{
+    display:flex; align-items:center; gap:12px; background:var(--surface);
+    border:1px solid var(--line); border-radius:10px; padding:13px 16px;
+  }
+  .axis-result .mark{
+    width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:14px; flex-shrink:0;
+  }
+  .axis-result.correct .mark{ background:var(--green-soft); color:var(--green); }
+  .axis-result.wrong .mark{ background:var(--red-soft); color:var(--red); }
+  .axis-result .info{ flex:1; }
+  .axis-result .name{ font-size:13.5px; font-weight:600; }
+  .axis-result .detail{ font-size:12px; color:var(--ink-faint); margin-top:2px; }
+  .axis-result .pts{ font-family:"IBM Plex Mono",monospace; font-weight:600; font-size:14px; color:var(--ink-soft); }
+
+  .cc-compare{ background:var(--surface-alt); border-radius:10px; padding:14px 16px; margin-bottom:22px; font-size:13px; line-height:1.65; }
+  .cc-compare .lbl{ font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-faint); margin-bottom:4px; }
+  .cc-compare .you{ color:var(--ink); margin-bottom:12px; }
+  .cc-compare .model{ color:var(--ink-soft); }
+
+  .btn-row{ display:flex; gap:10px; flex-wrap:wrap; }
+  .btn-secondary{
+    padding:11px 18px; border-radius:8px; border:1.5px solid var(--line); background:var(--surface);
+    color:var(--ink); font-weight:600; font-size:13.5px; cursor:pointer;
+  }
+  .btn-secondary:hover{ background:var(--surface-alt); }
+
+  /* ---------- inspector ---------- */
+  .inspector-about{
+    font-size:14px; line-height:1.75; color:var(--ink-soft); max-width:70ch;
+    background:var(--surface); border:1px solid var(--line); border-radius:10px;
+    padding:16px 18px; margin-bottom:26px;
+  }
+  .inspector-about b{ color:var(--ink); }
+  .inspector-about .warn{
+    display:block; margin-top:10px; padding:10px 12px; background:var(--amber-soft); color:var(--amber);
+    border-radius:8px; font-size:12.5px; font-weight:600; line-height:1.6;
+  }
+  .rule-list{ display:flex; flex-direction:column; gap:10px; margin-bottom:26px; }
+  .rule-tier{
+    background:var(--surface); border:1px solid var(--line); border-left:4px solid var(--line);
+    border-radius:8px; padding:12px 16px; font-size:13px; color:var(--ink-soft); line-height:1.7;
+  }
+  .rule-tier.red{ border-left-color:var(--red); }
+  .rule-tier.amber{ border-left-color:var(--amber); }
+  .rule-tier.green{ border-left-color:var(--green); }
+  .rule-tier .rt-title{ font-weight:700; color:var(--ink); margin-bottom:3px; }
+  .case-picker{ display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
+  .picker-btn{
+    padding:8px 14px; border-radius:8px; border:1.5px solid var(--line); background:var(--surface);
+    color:var(--ink-soft); font-weight:600; font-size:13px; cursor:pointer;
+  }
+  .picker-btn.active{ border-color:var(--accent); background:var(--accent-soft); color:var(--ink); }
+  .trace-group{ background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:10px; }
+  .trace-group .tg-head{ display:flex; justify-content:space-between; align-items:center; font-weight:700; font-size:13.5px; margin-bottom:8px; gap:10px; }
+  .trace-group .tg-head span:last-child{ font-weight:600; font-size:11.5px; color:var(--ink-faint); text-align:right; }
+  .trace-cond{ display:flex; justify-content:space-between; gap:10px; padding:4px 0; font-size:12.5px; color:var(--ink-soft); border-bottom:1px dashed var(--line); }
+  .trace-cond:last-child{ border-bottom:none; }
+  .trace-cond .tc-mark{ font-weight:700; flex-shrink:0; }
+  .trace-cond.hit .tc-mark{ color:var(--red); }
+  .trace-cond.miss .tc-mark{ color:var(--ink-faint); }
+  .conclusion-line{ font-size:13.5px; color:var(--ink-soft); margin:14px 0 8px; }
+  .agree-badge{
+    display:inline-flex; align-items:center; gap:6px; font-weight:700; font-size:12.5px;
+    padding:6px 13px; border-radius:20px; margin-bottom:6px;
+  }
+  .agree-badge.yes{ background:var(--green-soft); color:var(--green); }
+  .agree-badge.no{ background:var(--red-soft); color:var(--red); }
+  .json-block{
+    background:var(--surface-alt); border:1px solid var(--line); border-radius:8px;
+    padding:12px 14px; font-family:"IBM Plex Mono","IBM Plex Sans Thai",monospace; font-size:11.5px; line-height:1.6;
+    overflow:auto; white-space:pre; color:var(--ink-soft); max-height:340px; margin-top:10px; display:none;
+  }
+  .json-block.open{ display:block; }
+
+  /* ---------- home tools (demo mode / reset) ---------- */
+  .home-tools{
+    display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+    margin-top:14px; font-size:12.5px; color:var(--ink-soft);
+  }
+  .demo-toggle{ display:inline-flex; align-items:center; gap:8px; cursor:pointer; }
+  .demo-toggle input{ width:16px; height:16px; accent-color:var(--accent); }
+  .btn-link{
+    background:none; border:none; padding:6px 2px; cursor:pointer; font-size:12.5px;
+    color:var(--ink-faint); text-decoration:underline; text-underline-offset:3px;
+  }
+  .btn-link:hover{ color:var(--ink); }
+  .btn-link.armed{ color:var(--red); font-weight:700; }
+  .home-hint{ margin:8px 0 0; font-size:12px; color:var(--ink-faint); line-height:1.6; }
+
+  /* ---------- stethoscope ---------- */
+  .instrument-grid{ align-items:start; }
+  .steth{ padding-top:8px; }
+  .steth-btns{ display:flex; gap:8px; flex-wrap:wrap; }
+  .steth-btn{
+    flex:1; min-width:130px; display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    padding:10px 12px; border-radius:8px; border:1.5px solid var(--line); background:var(--surface);
+    color:var(--ink); font-weight:600; font-size:13px; cursor:pointer;
+  }
+  .steth-btn:hover{ background:var(--surface-alt-hover); }
+  .steth-btn.on{ border-color:var(--accent); background:var(--accent-soft); }
+  .steth-btn .ic{ color:var(--accent); font-size:12px; }
+  .steth-wave{
+    display:block; width:100%; height:52px; margin-top:10px; border-radius:8px;
+    background:var(--surface); border:1px solid var(--line);
+  }
+  .steth-vol{ display:flex; align-items:center; gap:10px; margin-top:10px; font-size:12px; color:var(--ink-faint); }
+  .steth-vol input{ flex:1; accent-color:var(--accent); }
+  .ins-note{ margin-top:10px; font-size:11.5px; line-height:1.6; color:var(--ink-faint); }
+
+  /* ---------- inspection illustrations ---------- */
+  .figs{ display:flex; flex-direction:column; gap:14px; padding-top:8px; }
+  .fig{ margin:0; background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:10px 12px 12px; }
+  .fig-title{ font-size:12.5px; font-weight:700; color:var(--ink); margin-bottom:6px; }
+  .fig svg{ display:block; width:100%; max-width:300px; height:auto; margin:0 auto; }
+  .fig-marks{ list-style:none; margin:10px 0 0; padding:0; display:flex; flex-direction:column; gap:6px; }
+  .fig-marks li{ display:flex; gap:8px; align-items:flex-start; font-size:12.5px; line-height:1.5; color:var(--ink-soft); }
+  .mkn{
+    flex-shrink:0; width:18px; height:18px; border-radius:50%; background:var(--accent); color:var(--accent-ink);
+    font-size:11px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; margin-top:1px;
+  }
+
+  footer.note{
+    margin-top:44px; padding-top:16px; border-top:1px solid var(--line);
+    font-size:11.5px; color:var(--ink-faint); line-height:1.7;
+  }
+</style>
+
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-name">🩺 Triage Bay</div>
+      <div class="brand-sub" data-i18n="brand.sub"></div>
+    </div>
+    <div class="topbar-right">
+      <div class="lang-toggle" role="group" aria-label="ภาษา / Language">
+        <button type="button" class="lang-btn" id="lang-th" data-lang="th" aria-pressed="true" lang="th">ไทย</button>
+        <button type="button" class="lang-btn" id="lang-en" data-lang="en" aria-pressed="false" lang="en">EN</button>
+      </div>
+      <div data-i18n-html="brand.ver"></div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button type="button" class="tab-btn active" id="tab-practice" data-i18n="tab.practice"></button>
+    <button type="button" class="tab-btn" id="tab-inspector" data-i18n="tab.inspector"></button>
+  </div>
+
+  <!-- ============ HOME ============ -->
+  <section id="view-home" class="view active">
+    <p class="lede" data-i18n="home.lede"></p>
+
+    <details class="model-info">
+      <summary data-i18n="home.modelSummary"></summary>
+      <div class="axis-grid">
+        <div class="axis-card"><div class="pts">150</div><div class="name" data-i18n-html="home.axis.sev"></div></div>
+        <div class="axis-card"><div class="pts">100</div><div class="name" data-i18n-html="home.axis.cc"></div></div>
+        <div class="axis-card"><div class="pts">50</div><div class="name" data-i18n-html="home.axis.dest"></div></div>
+      </div>
+      <p class="model-note" data-i18n="home.modelNote"></p>
+    </details>
+
+    <div class="section-label" data-i18n="home.pick"></div>
+    <div class="case-grid" id="case-grid"></div>
+    <div class="home-tools">
+      <label class="demo-toggle"><input type="checkbox" id="demo-mode"> <span data-i18n="home.demo"></span></label>
+      <button type="button" class="btn-link" id="reset-progress"></button>
+    </div>
+    <p class="home-hint" data-i18n="home.noLogin"></p>
+  </section>
+
+  <!-- ============ EXAM ROOM ============ -->
+  <section id="view-exam" class="view">
+    <div class="exam-header">
+      <div class="patient-card">
+        <div class="patient-name" id="ex-name"></div>
+        <div class="patient-meta" id="ex-meta"></div>
+        <div class="patient-cc"><b>CC:</b> <span id="ex-cc"></span></div>
+      </div>
+      <div class="timer-box">
+        <div class="t mono" id="ex-timer">00:00</div>
+        <div class="l" data-i18n="exam.timerLabel"></div>
+      </div>
+    </div>
+
+    <div class="exam-body">
+      <div class="instrument-grid" id="instrument-grid"></div>
+      <div class="log-panel">
+        <h3 data-i18n="exam.log"></h3>
+        <div id="log-list"></div>
+      </div>
+    </div>
+
+    <div class="submit-card">
+      <div class="section-label" style="margin-bottom:16px;" data-i18n="exam.submitTitle"></div>
+
+      <div class="field">
+        <label class="field-label" data-i18n="field.sev"></label>
+        <div class="severity-choices" id="sev-choices">
+          <button type="button" class="sev-btn" data-sev="green"><span class="dot"></span><span data-i18n="sev.green"></span></button>
+          <button type="button" class="sev-btn" data-sev="amber"><span class="dot"></span><span data-i18n="sev.amber"></span></button>
+          <button type="button" class="sev-btn" data-sev="red"><span class="dot"></span><span data-i18n="sev.red"></span></button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="dest-select" data-i18n="field.dest"></label>
+        <select id="dest-select"></select>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="cc-input" data-i18n="field.cc"></label>
+        <textarea id="cc-input" maxlength="500" data-i18n-ph="cc.placeholder"></textarea>
+        <div class="char-count"><span id="cc-count">0</span>/500</div>
+        <div class="field-hint" data-i18n="cc.hint"></div>
+      </div>
+
+      <button class="verify-btn" id="verify-btn" disabled data-i18n="exam.verify"></button>
+    </div>
+  </section>
+
+  <!-- ============ SUMMARY ============ -->
+  <section id="view-summary" class="view">
+    <div class="section-label" data-i18n="sum.title"></div>
+    <div class="summary-head">
+      <div class="grade-big" id="sum-grade">–</div>
+      <div class="score-total"><span data-i18n="sum.totalLabel"></span><br><b id="sum-total">0</b> / 300 &nbsp;·&nbsp; <span data-i18n="sum.time"></span> <span id="sum-time">00:00</span></div>
+    </div>
+
+    <div class="axis-results" id="axis-results"></div>
+
+    <div class="cc-compare">
+      <div class="lbl" data-i18n="sum.yours"></div>
+      <div class="you" id="cc-yours"></div>
+      <div class="lbl" data-i18n="sum.model"></div>
+      <div class="model" id="cc-model"></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-secondary" id="btn-retry" data-i18n="sum.retry"></button>
+      <button class="btn-secondary" id="btn-inspect" data-i18n="sum.inspect"></button>
+      <button class="verify-btn" style="width:auto; padding:11px 20px;" id="btn-back" data-i18n="sum.back"></button>
+    </div>
+  </section>
+
+  <!-- ============ SYSTEM INSPECTOR ============ -->
+  <section id="view-inspector" class="view">
+    <div class="section-label" data-i18n="insp.aboutLabel"></div>
+    <div class="inspector-about">
+      <span data-i18n-html="insp.about"></span>
+      <span class="warn" data-i18n="insp.warn"></span>
+    </div>
+
+    <div class="section-label" data-i18n="insp.rulesLabel"></div>
+    <div class="rule-list">
+      <div class="rule-tier red">
+        <div class="rt-title" data-i18n="rule.red.title"></div>
+        <span data-i18n="rule.red.body"></span>
+      </div>
+      <div class="rule-tier amber">
+        <div class="rt-title" data-i18n="rule.amber.title"></div>
+        <span data-i18n="rule.amber.body"></span>
+      </div>
+      <div class="rule-tier green">
+        <div class="rt-title" data-i18n="rule.green.title"></div>
+        <span data-i18n="rule.green.body"></span>
+      </div>
+    </div>
+
+    <div class="section-label" data-i18n="insp.casesLabel"></div>
+    <div class="case-picker" id="inspector-case-picker"></div>
+    <div id="inspector-detail"></div>
+  </section>
+
+  <footer class="note" data-i18n="footer"></footer>
+</div>
+<script>
+(function(){
+  "use strict";
+
+  // I18N-START
+  var I18N = {
+    th: {
+      "brand.sub": "แบบจำลองฝึกตัดสินใจคัดกรองผู้ป่วย — COSI, Bangkok University",
+      "brand.ver": "v0.4 prototype<br>เคสตัวอย่างที่สร้างขึ้นเพื่อสาธิต",
+      "tab.practice": "🩺 ฝึกคัดกรอง",
+      "tab.inspector": "🔎 ตรวจสอบระบบ",
+      "home.lede": "ฝึกตัดสินใจคัดกรองผู้ป่วยฉุกเฉินจากข้อมูลที่ตรวจได้ในห้องตรวจ (สัญญาณชีพ ประวัติ ตรวจร่างกาย ฟังเสียงปอดและหัวใจ และภาพสังเกตอาการ) แล้วส่งคำตอบ 3 แกน — ระดับความฉุกเฉิน, Chief Complaint และจุดหมายปลายทาง — ระบบให้คะแนนทันทีตามน้ำหนัก 3:2:1 เฉลยของทุกเคสคำนวณสด ๆ จากกฎตัดสินใจ ไม่ใช่ค่าที่ตั้งไว้ตายตัว — ดูวิธีทำงานได้ที่แท็บ “ตรวจสอบระบบ”",
+      "home.modelSummary": "โมเดลการให้คะแนน (300 คะแนนเต็ม, 3 แกน)",
+      "home.axis.sev": "ระดับความฉุกเฉิน<br>(Severity · binary)",
+      "home.axis.dest": "จุดหมายปลายทาง<br>(Destination · binary)",
+      "home.axis.cc": "Chief Complaint<br>(rubric)",
+      "home.modelNote": "น้ำหนัก 3:2:1 (ระดับความฉุกเฉิน 150 : Chief Complaint 100 : จุดหมายปลายทาง 50) เป็นการกำหนดของผู้ออกแบบต้นแบบนี้ โดยให้ระดับความฉุกเฉินมีน้ำหนักสูงสุดเพราะการคัดกรองผิดระดับกระทบผู้ป่วยโดยตรง ยังไม่ได้ผ่านการตรวจสอบเชิงประจักษ์ ในเวอร์ชันนี้ Chief Complaint ใช้การให้คะแนนแบบ keyword-heuristic อย่างง่าย (รับคำตอบทั้งภาษาไทยและอังกฤษ โดยจัดคำพ้องความหมายเป็นกลุ่ม) แทน LLM rubric เต็มรูปแบบ ส่วนเฉลย Severity/Destination คำนวณจากกฎตัดสินใจ (rule engine) แบบสด — กดแท็บ “ตรวจสอบระบบ” เพื่อดูกฎทั้งหมด",
+      "home.pick": "เลือกเคส",
+      "card.case": "เคส {n} · {dx}",
+      "card.who": "{prefix} {name}, อายุ {age} ปี",
+      "card.none": "ยังไม่เคยทำ",
+      "card.locked": "🔒 ทำเคสก่อนหน้าให้ผ่านก่อน",
+      "ex.meta": "อายุ {age} ปี · {status} · สูบบุหรี่: {smoker}",
+      "exam.timerLabel": "เวลาที่ใช้",
+      "exam.log": "Diagnosis Log",
+      "exam.logEmpty": "ยังไม่มีการตรวจ",
+      "exam.submitTitle": "ส่งผลการคัดกรอง",
+      "exam.verify": "Verify",
+      "field.sev": "ระดับความฉุกเฉิน (Severity level)",
+      "field.dest": "ส่งต่อผู้ป่วยไปยัง (Transfer to)",
+      "field.cc": "Chief Complaint (สรุปแบบ SBAR สั้น ๆ)",
+      "cc.placeholder": "เช่น ผู้ป่วยหญิงอายุ .. ปี มาด้วย .. สัญญาณชีพ .. เข้าเกณฑ์ ..",
+      "cc.hint": "เขียนเป็นภาษาไทยหรืออังกฤษก็ได้ — ระบบตรวจคำสำคัญได้ทั้งสองภาษา",
+      "dest.select": "— เลือก —",
+      "dest.Resuscitation": "Resuscitation (ห้องช่วยชีวิต)",
+      "dest.Emergency Room": "Emergency Room (ห้องฉุกเฉิน)",
+      "dest.Waiting Room": "Waiting Room (ห้องรอ)",
+      "dest.OPD (Medicine)": "OPD (Medicine · อายุรกรรม)",
+      "dest.OPD (Surgery)": "OPD (Surgery · ศัลยกรรม)",
+      "dest.OPD (Orthopedics)": "OPD (Orthopedics · ศัลยกรรมกระดูกและข้อ)",
+      "sev.green": "เขียว · Non-urgent",
+      "sev.amber": "เหลือง · Urgent",
+      "sev.red": "แดง · Critical",
+      "prefix.Mrs.": "นาง", "prefix.Mr.": "นาย", "prefix.Miss": "น.ส.",
+      "status.Married": "สมรส", "status.Single": "โสด",
+      "smoker.No": "ไม่สูบ", "smoker.UsedTo": "เคยสูบ",
+      "ins.vitals": "จอวัดสัญญาณชีพ (Vital Signs)",
+      "ins.history": "แฟ้มประวัติ · Patient History",
+      "ins.exam": "ตรวจร่างกาย (Physical Exam)",
+      "ins.his": "iPad · HIS / ประวัติแพ้ยา",
+      "row.bp": "BP", "row.hr": "HR", "row.rr": "RR", "row.spo2": "SpO2", "row.temp": "อุณหภูมิ",
+      "row.allergy": "ประวัติแพ้", "row.meds": "ยาที่ใช้", "row.pastHx": "โรคประจำตัว",
+      "row.tongue": "ลิ้น", "row.cap": "Cap. refill", "row.lungs": "ปอด (auscult.)", "row.cardiac": "หัวใจ",
+      "his.reg": "ลงทะเบียนเมื่อ {time} ที่แล้ว · แพทย์เวร: Dr. on duty",
+      "his.alert": "⚠ แจ้งเตือนการแพ้: {allergy}",
+      "log.open": "{label} ถูกเปิดดู",
+      "log.submit": "ส่งผลการคัดกรอง (Verify)",
+      "sum.title": "สรุปผลเคส (Case Summary)",
+      "sum.totalLabel": "คะแนนรวม",
+      "sum.time": "เวลา",
+      "sum.ax.sev": "Severity level",
+      "sum.ax.dest": "Transfer destination",
+      "sum.ax.cc": "Chief Complaint (heuristic)",
+      "sum.pair": "คุณเลือก: {you} · เฉลย (จากกฎ): {key}",
+      "sum.ccDetail": "ตรงประเด็นหลัก {r1}/{r2} · รายละเอียดเสริม {n1}/{n2}",
+      "sum.yours": "คำตอบของคุณ (Chief Complaint)",
+      "sum.model": "คำตอบตัวอย่าง (model answer)",
+      "sum.empty": "(ไม่ได้กรอก)",
+      "sum.retry": "ลองเคสนี้อีกครั้ง",
+      "sum.inspect": "🔎 ดูว่ากฎตัดสินใจอย่างไร",
+      "sum.back": "กลับไปเลือกเคส",
+      "insp.aboutLabel": "เกี่ยวกับระบบนี้",
+      "insp.about": "หน้านี้เปิดให้ดู “เบื้องหลัง” การทำงานของ Triage Bay ทั้งหมด เพื่อความโปร่งใสในฐานะต้นแบบงานวิจัย <b>เฉลยของแต่ละเคสไม่ได้มาจากการให้แพทย์ตรวจสอบทีละเคส</b> แต่มาจาก “กฎตัดสินใจ” (rule engine) ที่เขียนขึ้นโดยอ้างอิงแนวคิดเรื่องค่าสัญญาณชีพอันตราย (danger-zone vitals) ของ ESI (Emergency Severity Index) แบบง่าย ให้เหลือ 3 ระดับ เพื่อให้ตรวจสอบซ้ำได้และไม่ต้องพึ่งผู้เชี่ยวชาญตรวจทีละเคส",
+      "insp.warn": "⚠ ข้อจำกัด: นี่เป็นการดัดแปลงแนวคิด ESI แบบง่ายเพื่อการสาธิตและการวิจัยเชิงระบบเท่านั้น ไม่ใช่อัลกอริทึม ESI ฉบับเต็ม ไม่ผ่านการรับรองทางคลินิก และห้ามนำไปใช้ตัดสินใจกับผู้ป่วยจริง",
+      "insp.rulesLabel": "กฎตัดสินใจ (Rule Engine)",
+      "rule.red.title": "ชั้นแดง (Red) — เข้าเงื่อนไขข้อใดข้อหนึ่งพอ",
+      "rule.red.body": "SpO2 ต่ำกว่า 90% · ความดัน systolic ต่ำกว่า 90 · อัตราการเต้นหัวใจสูงกว่า 130 · อัตราการหายใจสูงกว่า 30 หรือต่ำกว่า 8 · มีภาวะทางเดินหายใจถูกคุกคาม (flag พิเศษ เช่น ลิ้น/คอบวม)",
+      "rule.amber.title": "ชั้นเหลือง (Amber) — ไม่เข้าเงื่อนไขชั้นแดง แต่เข้าเงื่อนไขข้อใดข้อหนึ่งนี้",
+      "rule.amber.body": "SpO2 ต่ำกว่า 95% · อัตราการเต้นหัวใจสูงกว่า 100 · อัตราการหายใจสูงกว่า 24 · อุณหภูมิ ≥ 39.0°C",
+      "rule.green.title": "ชั้นเขียว (Green)",
+      "rule.green.body": "ไม่เข้าเงื่อนไขของชั้นแดงและชั้นเหลืองเลยแม้แต่ข้อเดียว",
+      "insp.casesLabel": "ตรวจสอบเคส",
+      "trace.tier.red": "ชั้นแดง (Red) — คุกคามชีวิตทันที",
+      "trace.tier.amber": "ชั้นเหลือง (Amber) — ผิดปกติชัดเจน",
+      "trace.tier.green": "ชั้นเขียว (Green) — ปกติ",
+      "trace.noCond": "ไม่มีเงื่อนไข — ผ่านทุกชั้นก่อนหน้ามาแล้ว",
+      "trace.actual": "ค่าจริง: {v}",
+      "trace.hit": "เข้าเงื่อนไข ✓",
+      "trace.miss": "ไม่เข้า ✕",
+      "trace.concluded": "สรุปผลที่ชั้นนี้",
+      "trace.passed": "ผ่านชั้นนี้ไปชั้นถัดไป",
+      "cond.red.spo2": "SpO2 ต่ำกว่า 90%",
+      "cond.red.bp": "ความดัน systolic ต่ำกว่า 90",
+      "cond.red.hr": "HR สูงกว่า 130",
+      "cond.red.rr": "RR สูงกว่า 30 หรือต่ำกว่า 8",
+      "cond.red.airway": "ภาวะทางเดินหายใจถูกคุกคาม (flag)",
+      "cond.amber.spo2": "SpO2 ต่ำกว่า 95%",
+      "cond.amber.hr": "HR สูงกว่า 100",
+      "cond.amber.rr": "RR สูงกว่า 24",
+      "cond.amber.temp": "อุณหภูมิ ≥ 39.0°C",
+      "insp.conclusion": "ผลจากกฎ: <b>{sev}</b> → ส่งไปที่ <b>{dest}</b>",
+      "insp.agreeYes": "✓ ตรงกับ tier ที่ออกแบบไว้ตอนสร้างเคส ({tier})",
+      "insp.agreeNo": "✕ ไม่ตรงกับ tier ที่ตั้งใจไว้ ({tier}) — ต้องทบทวนเคสหรือกฎ",
+      "insp.json": "แสดงข้อมูลดิบของเคส (JSON)",
+      "footer": "Triage Bay เป็นต้นแบบวิจัย (research prototype) ของ COSI, Bangkok University สำหรับทดสอบแนวทางการฝึกคัดกรอง ก่อนพัฒนาเป็นระบบเต็มรูปแบบ ข้อมูลผู้ป่วยทั้งหมดเป็นเคสสมมติที่สร้างขึ้นเพื่อสาธิตเท่านั้น ไม่ใช่ข้อมูลผู้ป่วยจริง เสียงปอดและหัวใจเป็นเสียงสังเคราะห์ ภาพประกอบเป็นแผนภาพที่วาดขึ้น ไม่ใช่เสียงหรือภาพจากผู้ป่วยจริง ไม่ต้องสมัครสมาชิกหรือล็อกอิน ความคืบหน้าและภาษาที่เลือกถูกเก็บไว้ในเบราว์เซอร์นี้เท่านั้น",
+      "ins.steth": "หูฟัง · เสียงปอดและหัวใจ",
+      "ins.look": "สังเกตผู้ป่วย · ภาพประกอบ",
+      "steth.lung": "ฟังเสียงปอด",
+      "steth.heart": "ฟังเสียงหัวใจ",
+      "steth.stop": "หยุด",
+      "steth.volume": "ระดับเสียง",
+      "steth.note": "เสียงสังเคราะห์ขึ้นจากค่าของเคสนี้ (HR {hr}, RR {rr}) เพื่อการสาธิต ไม่ใช่เสียงที่บันทึกจากผู้ป่วยจริง เสียงหัวใจเป็นเสียงทุ้มต่ำ ควรใช้หูฟังจะได้ยินชัดกว่า",
+      "steth.unsupported": "เบราว์เซอร์นี้เล่นเสียงจากหน้าเว็บไม่ได้",
+      "log.listenLung": "ฟังเสียงปอด",
+      "log.listenHeart": "ฟังเสียงหัวใจ",
+      "look.disclaimer": "ภาพเป็นแผนภาพเชิงสัญลักษณ์ที่วาดขึ้นเพื่อสาธิต ไม่ใช่ภาพถ่ายผู้ป่วยจริง",
+      "home.demo": "โหมดสาธิต: เปิดทุกเคสโดยไม่ต้องผ่านเกณฑ์",
+      "home.reset": "ล้างความคืบหน้า",
+      "home.resetConfirm": "กดอีกครั้งเพื่อยืนยัน",
+      "home.noLogin": "ไม่ต้องสมัครสมาชิกหรือล็อกอิน ความคืบหน้าและภาษาที่เลือกเก็บไว้ในเบราว์เซอร์นี้เท่านั้น"
+    },
+    en: {
+      "brand.sub": "Triage decision-making training simulator — COSI, Bangkok University",
+      "brand.ver": "v0.4 prototype<br>Synthetic demo cases",
+      "tab.practice": "🩺 Practice",
+      "tab.inspector": "🔎 System Inspector",
+      "home.lede": "Practise emergency triage decisions from what you can examine in the room (vital signs, history, physical exam, lung and heart sounds, and pictures of the visible findings), then submit your answer on three axes — severity level, chief complaint and transfer destination. The system scores instantly with 3:2:1 weights. The answer key for every case is computed live from a decision rule engine, not hard-coded — see how it works in the “System Inspector” tab.",
+      "home.modelSummary": "Scoring model (300 points, 3 axes)",
+      "home.axis.sev": "Severity level<br>(binary)",
+      "home.axis.dest": "Transfer destination<br>(binary)",
+      "home.axis.cc": "Chief complaint<br>(rubric)",
+      "home.modelNote": "The 3:2:1 weighting (severity level 150 : chief complaint 100 : transfer destination 50) is a design choice of this prototype. Severity carries the most weight because mis-triaging severity directly endangers the patient. It has not been validated empirically. In this version the Chief Complaint is scored by a simple keyword heuristic (Thai or English answers accepted, with synonyms grouped together) instead of a full LLM rubric. The Severity and Destination answer keys are computed live by the decision rule engine — open the “System Inspector” tab to see every rule.",
+      "home.pick": "Choose a case",
+      "card.case": "Case {n} · {dx}",
+      "card.who": "{prefix} {name}, age {age}",
+      "card.none": "Not attempted yet",
+      "card.locked": "🔒 Pass the previous case first",
+      "ex.meta": "Age {age} · {status} · Smoker: {smoker}",
+      "exam.timerLabel": "Elapsed",
+      "exam.log": "Diagnosis log",
+      "exam.logEmpty": "No examinations yet",
+      "exam.submitTitle": "Submit triage result",
+      "exam.verify": "Verify",
+      "field.sev": "Severity level",
+      "field.dest": "Transfer patient to",
+      "field.cc": "Chief complaint (short SBAR-style summary)",
+      "cc.placeholder": "e.g. Female patient, age .. presenting with .. vital signs .. meets criteria for ..",
+      "cc.hint": "Write in Thai or English — the scorer recognises keywords in both languages",
+      "dest.select": "— Select —",
+      "dest.Resuscitation": "Resuscitation",
+      "dest.Emergency Room": "Emergency Room",
+      "dest.Waiting Room": "Waiting Room",
+      "dest.OPD (Medicine)": "OPD (Medicine)",
+      "dest.OPD (Surgery)": "OPD (Surgery)",
+      "dest.OPD (Orthopedics)": "OPD (Orthopedics)",
+      "sev.green": "Green · Non-urgent",
+      "sev.amber": "Amber · Urgent",
+      "sev.red": "Red · Critical",
+      "prefix.Mrs.": "Mrs.", "prefix.Mr.": "Mr.", "prefix.Miss": "Miss",
+      "status.Married": "Married", "status.Single": "Single",
+      "smoker.No": "No", "smoker.UsedTo": "Former",
+      "ins.vitals": "Vital Signs Monitor",
+      "ins.history": "Clipboard · Patient History",
+      "ins.exam": "Physical Exam",
+      "ins.his": "iPad · HIS / Allergy",
+      "row.bp": "BP", "row.hr": "HR", "row.rr": "RR", "row.spo2": "SpO2", "row.temp": "Temp",
+      "row.allergy": "Allergy", "row.meds": "Medication", "row.pastHx": "Past Hx",
+      "row.tongue": "Tongue", "row.cap": "Cap. refill", "row.lungs": "Lungs (auscult.)", "row.cardiac": "Cardiac",
+      "his.reg": "Registered {time} ago · Attending: Dr. on duty",
+      "his.alert": "⚠ Allergy Alert: {allergy}",
+      "log.open": "{label} opened",
+      "log.submit": "Submitted triage result (Verify)",
+      "sum.title": "Case Summary",
+      "sum.totalLabel": "Total score",
+      "sum.time": "time",
+      "sum.ax.sev": "Severity level",
+      "sum.ax.dest": "Transfer destination",
+      "sum.ax.cc": "Chief Complaint (heuristic)",
+      "sum.pair": "Your answer: {you} · Answer key (from rules): {key}",
+      "sum.ccDetail": "Core points {r1}/{r2} · Supporting details {n1}/{n2}",
+      "sum.yours": "Your answer (Chief Complaint)",
+      "sum.model": "Model answer",
+      "sum.empty": "(left blank)",
+      "sum.retry": "Retry this case",
+      "sum.inspect": "🔎 See how the rules decided",
+      "sum.back": "Back to cases",
+      "insp.aboutLabel": "About this system",
+      "insp.about": "This page opens up the “back end” of Triage Bay so that everything is transparent, as befits a research prototype. <b>The answer key for each case does not come from a physician reviewing it case by case.</b> It comes from a decision rule engine written with reference to the danger-zone vital-sign concept of the ESI (Emergency Severity Index), simplified to 3 tiers, so that results can be re-checked without needing an expert to review every case.",
+      "insp.warn": "⚠ Limitation: this is a simplified adaptation of the ESI concept for demonstration and systems research only. It is not the full ESI algorithm, has no clinical validation, and must never be used to make decisions about real patients.",
+      "insp.rulesLabel": "Decision rules (rule engine)",
+      "rule.red.title": "Red tier — any one condition is enough",
+      "rule.red.body": "SpO2 below 90% · systolic BP below 90 · heart rate above 130 · respiratory rate above 30 or below 8 · airway compromise (special flag, e.g. swollen tongue/throat)",
+      "rule.amber.title": "Amber tier — no red condition met, but at least one of these",
+      "rule.amber.body": "SpO2 below 95% · heart rate above 100 · respiratory rate above 24 · temperature ≥ 39.0°C",
+      "rule.green.title": "Green tier",
+      "rule.green.body": "None of the red or amber conditions is met.",
+      "insp.casesLabel": "Inspect a case",
+      "trace.tier.red": "Red tier — immediately life-threatening",
+      "trace.tier.amber": "Amber tier — clearly abnormal",
+      "trace.tier.green": "Green tier — normal",
+      "trace.noCond": "No conditions — all earlier tiers were passed",
+      "trace.actual": "actual: {v}",
+      "trace.hit": "Met ✓",
+      "trace.miss": "Not met ✕",
+      "trace.concluded": "Result decided at this tier",
+      "trace.passed": "Passed — continue to next tier",
+      "cond.red.spo2": "SpO2 below 90%",
+      "cond.red.bp": "Systolic BP below 90",
+      "cond.red.hr": "HR above 130",
+      "cond.red.rr": "RR above 30 or below 8",
+      "cond.red.airway": "Airway compromise (flag)",
+      "cond.amber.spo2": "SpO2 below 95%",
+      "cond.amber.hr": "HR above 100",
+      "cond.amber.rr": "RR above 24",
+      "cond.amber.temp": "Temperature ≥ 39.0°C",
+      "insp.conclusion": "Rule result: <b>{sev}</b> → send to <b>{dest}</b>",
+      "insp.agreeYes": "✓ Matches the tier the case was authored to represent ({tier})",
+      "insp.agreeNo": "✕ Does not match the intended tier ({tier}) — review the case or the rules",
+      "insp.json": "Show raw case data (JSON)",
+      "footer": "Triage Bay is a research prototype from COSI, Bangkok University, for testing approaches to triage training before a full system is developed. All patient data are fictional cases created for demonstration only — not real patient data. Lung and heart sounds are synthesised and the pictures are schematic drawings; neither comes from a real patient. No sign-up or login is needed. Progress and the chosen language are stored in this browser only.",
+      "ins.steth": "Stethoscope · lung and heart sounds",
+      "ins.look": "Inspection · illustrations",
+      "steth.lung": "Listen to the lungs",
+      "steth.heart": "Listen to the heart",
+      "steth.stop": "Stop",
+      "steth.volume": "Volume",
+      "steth.note": "Sounds are synthesised from this case's own numbers (HR {hr}, RR {rr}) for demonstration — they are not recordings of a real patient. Heart sounds are low-pitched, so headphones work best.",
+      "steth.unsupported": "This browser cannot play audio from the page.",
+      "log.listenLung": "Listened to the lungs",
+      "log.listenHeart": "Listened to the heart",
+      "look.disclaimer": "The pictures are schematic drawings made for demonstration, not photographs of a real patient.",
+      "home.demo": "Demo mode: open every case without passing the previous one",
+      "home.reset": "Reset progress",
+      "home.resetConfirm": "Click again to confirm",
+      "home.noLogin": "No sign-up or login. Progress and language are kept in this browser only."
+    }
+  };
+  // I18N-END
+
+  var LANG = "th";
+  try{
+    var savedLang = localStorage.getItem("triagebay_lang");
+    if(savedLang === "th" || savedLang === "en"){ LANG = savedLang; }
+    else if(navigator.language && navigator.language.toLowerCase().indexOf("th") !== 0){ LANG = "en"; }
+  }catch(e){ /* ignore */ }
+
+  function t(key, params){
+    var s = I18N[LANG][key];
+    if(s === undefined) s = I18N.en[key];
+    if(s === undefined) s = key;
+    if(params){
+      Object.keys(params).forEach(function(k){ s = s.split("{" + k + "}").join(params[k]); });
+    }
+    return s;
+  }
+  // pick the current-language value out of a {th,en} data field
+  function L(obj){
+    if(obj && typeof obj === "object" && !Array.isArray(obj)){
+      return obj[LANG] !== undefined ? obj[LANG] : obj.en;
+    }
+    return obj;
+  }
+
+  // ---------------------------------------------------------------
+  // Rule engine — ESI-inspired 3-tier decision rules (ground truth)
+  // ---------------------------------------------------------------
+  function classifySeverity(v, flags){
+    flags = flags || {};
+    if (v.spo2 < 90 || v.bpSys < 90 || v.hr > 130 || v.rr > 30 || v.rr < 8 || flags.airwayCompromise){
+      return "red";
+    }
+    if (v.spo2 < 95 || v.hr > 100 || v.rr > 24 || (v.temp !== undefined && v.temp >= 39.0)){
+      return "amber";
+    }
+    return "green";
+  }
+
+  function suggestDestination(severity){
+    var map = { red: "Resuscitation", amber: "Emergency Room", green: "OPD (Medicine)" };
+    return map[severity];
+  }
+
+  // Trace conditions carry a language-neutral labelKey; the UI translates it at render time.
+  function traceSeverity(v, flags){
+    flags = flags || {};
+    var steps = [];
+
+    var redConds = [
+      { labelKey: "cond.red.spo2", test: v.spo2 < 90, value: v.spo2 + "%" },
+      { labelKey: "cond.red.bp", test: v.bpSys < 90, value: v.bpSys },
+      { labelKey: "cond.red.hr", test: v.hr > 130, value: v.hr },
+      { labelKey: "cond.red.rr", test: (v.rr > 30 || v.rr < 8), value: v.rr },
+      { labelKey: "cond.red.airway", test: !!flags.airwayCompromise, value: flags.airwayCompromise ? "true" : "false" }
+    ];
+    var redHit = redConds.some(function(c){ return c.test; });
+    steps.push({ tier: "red", conditions: redConds, triggered: redHit });
+    if (redHit) return { result: "red", steps: steps };
+
+    var amberConds = [
+      { labelKey: "cond.amber.spo2", test: v.spo2 < 95, value: v.spo2 + "%" },
+      { labelKey: "cond.amber.hr", test: v.hr > 100, value: v.hr },
+      { labelKey: "cond.amber.rr", test: v.rr > 24, value: v.rr },
+      { labelKey: "cond.amber.temp", test: v.temp >= 39.0, value: v.temp + "°C" }
+    ];
+    var amberHit = amberConds.some(function(c){ return c.test; });
+    steps.push({ tier: "amber", conditions: amberConds, triggered: amberHit });
+    if (amberHit) return { result: "amber", steps: steps };
+
+    steps.push({ tier: "green", conditions: [], triggered: true });
+    return { result: "green", steps: steps };
+  }
+
+  // ---------------------------------------------------------------
+  // Case data — synthetic demo cases, one per severity tier.
+  // Text fields are {th, en}. Keyword lists are arrays of synonym
+  // GROUPS: a group counts as matched if ANY of its terms (Thai or
+  // English) appears in the answer. Substring matching, lowercased.
+  // "tier" = intended tier; "computedSeverity" (set below) = ground truth.
+  // ---------------------------------------------------------------
+  var CASES = [
+    {
+      id: "c1",
+      tier: "green",
+      diagnosis: { th: "การติดเชื้อทางเดินหายใจส่วนบน (URI)", en: "Upper Respiratory Infection (URI)" },
+      patient: { prefix:"Mrs.", name:{ th:"สมศรี ใจดี", en:"Somsri Jaidee" }, age:34, status:"Married", allergicMed:"None", smoker:"No" },
+      cc: { th: "ไข้ ไอ เจ็บคอ มีน้ำมูก มาแล้ว 2 วัน", en: "Fever, cough, sore throat, runny nose for 2 days" },
+      vitalsRaw: { bpSys:115, bpDia:75, hr:88, rr:18, spo2:98, temp:37.8 },
+      flags: { airwayCompromise:false },
+      history: {
+        allergy: { th:"ไม่มีประวัติแพ้ยา", en:"No known drug allergy" },
+        meds: { th:"ไม่ได้รับประทานยาประจำ", en:"No regular medication" },
+        pastHx: { th:"ปฏิเสธโรคประจำตัว", en:"No chronic illness" },
+        flag:false
+      },
+      exam: {
+        tongue: { th:"ปกติ ชุ่มชื้นดี", en:"Normal, well hydrated" },
+        capRefill: { th:"< 2 วินาที", en:"< 2 seconds" },
+        lungs: { th:"Clear ทั้งสองข้าง ไม่มีเสียงผิดปกติ", en:"Clear bilaterally, no adventitious sounds" },
+        cardiac: { th:"Normal S1S2 ไม่มี murmur", en:"Normal S1S2, no murmur" }
+      },
+      audio: { seed: 101, lung: "clear" },
+      inspect: { figs: [
+        { art: "throat",
+          title: { th: "มองคอหอย (อ้าปาก)", en: "Throat view (mouth open)" },
+          marks: [
+            { th: "ต่อมทอนซิลและผนังคอหอยแดงเล็กน้อย ไม่มีหนอง", en: "Tonsils and back of the throat mildly red, no pus" },
+            { th: "ลิ้นปกติ ชุ่มชื้นดี", en: "Tongue normal and moist" }
+          ] }
+      ] },
+      modelCC: {
+        th: "ผู้ป่วยหญิงอายุ 34 ปี มาด้วยไข้ ไอ เจ็บคอ มีน้ำมูก 2 วัน สัญญาณชีพคงที่ ไม่มีภาวะเสี่ยงเฉียบพลัน เข้าเกณฑ์ non-urgent ส่งตรวจ OPD อายุรกรรม",
+        en: "Female patient, 34, presenting with fever, cough, sore throat and runny nose for 2 days. Vital signs stable, no acute risk features; meets non-urgent criteria; send to internal medicine OPD."
+      },
+      requiredKw: [
+        ["ไข้","fever","febrile"],
+        ["ไอ","cough"],
+        ["เจ็บคอ","sore throat"],
+        ["น้ำมูก","runny nose","rhinorrhea","rhinorrhoea","nasal discharge"]
+      ],
+      nuanceKw: [
+        ["สัญญาณชีพคงที่","stable vital","vital signs stable","vital signs are stable","vitals stable","vitals are stable","hemodynamically stable","haemodynamically stable"],
+        ["non-urgent","nonurgent","non urgent"],
+        ["2 วัน","2 days","two days","2-day"],
+        ["อายุรกรรม","internal medicine","opd medicine","medicine opd","opd (medicine)","medical opd"]
+      ]
+    },
+    {
+      id: "c2",
+      tier: "amber",
+      diagnosis: { th: "หอบหืดกำเริบ (Asthma exacerbation)", en: "Asthma exacerbation" },
+      patient: { prefix:"Mr.", name:{ th:"สมชาย รักสุข", en:"Somchai Raksuk" }, age:45, status:"Married", allergicMed:"HasAllergic", smoker:"UsedTo" },
+      cc: { th: "หายใจเหนื่อยมาก พ่นยาขยายหลอดลมแล้วไม่ดีขึ้น", en: "Severe shortness of breath; bronchodilator inhaler not helping" },
+      vitalsRaw: { bpSys:130, bpDia:85, hr:115, rr:28, spo2:91, temp:37.3 },
+      flags: { airwayCompromise:false },
+      history: {
+        allergy: { th:"แพ้ฝุ่น (dust)", en:"Dust allergy" },
+        meds: { th:"Salbutamol inhaler PRN, ประวัติหอบหืดเดิม", en:"Salbutamol inhaler PRN; known asthma" },
+        pastHx: { th:"Asthma", en:"Asthma" },
+        flag:false
+      },
+      exam: {
+        tongue: { th:"แห้งเล็กน้อย", en:"Slightly dry" },
+        capRefill: { th:"3 วินาที", en:"3 seconds" },
+        lungs: { th:"Wheeze ช่วงหายใจออกทั้งสองข้าง", en:"Bilateral expiratory wheeze" },
+        cardiac: { th:"ชีพจรเร็ว สม่ำเสมอ ไม่มี murmur", en:"Tachycardic, regular, no murmur" }
+      },
+      audio: { seed: 202, lung: "wheeze_exp" },
+      inspect: { figs: [
+        { art: "tripod",
+          title: { th: "ท่าทางขณะหายใจ", en: "Posture while breathing" },
+          marks: [
+            { th: "นั่งโน้มตัวไปข้างหน้า เท้ามือบนเข่า (tripod position)", en: "Sits leaning forward with hands on knees (tripod position)" },
+            { th: "ใช้กล้ามเนื้อคอช่วยหายใจ", en: "Using neck muscles to help breathe" },
+            { th: "ช่องระหว่างซี่โครงบุ๋มเวลาหายใจเข้า (retraction)", en: "Spaces between the ribs pull in on inhalation (retractions)" }
+          ] },
+        { art: "airway",
+          title: { th: "หลอดลม: ปกติ เทียบกับหอบหืดกำเริบ", en: "Airway: normal versus asthma exacerbation" },
+          marks: [
+            { th: "หลอดลมปกติ ช่องโล่ง", en: "Normal airway, open lumen" },
+            { th: "หอบหืดกำเริบ: ผนังหนาและบวม มีเสมหะ ช่องแคบลง", en: "Asthma exacerbation: thickened, swollen wall, mucus, narrowed lumen" }
+          ] }
+      ] },
+      modelCC: {
+        th: "ผู้ป่วยชายอายุ 45 ปี ประวัติหอบหืด มาด้วยหายใจเหนื่อยมาก พ่นยาขยายหลอดลมไม่ตอบสนอง ตรวจพบ wheeze ทั้งสองข้าง SpO2 91% เข้าเกณฑ์ urgent ส่งห้องฉุกเฉิน",
+        en: "Male patient, 45, history of asthma, presenting with marked shortness of breath not responding to his bronchodilator inhaler. Bilateral wheeze on exam, SpO2 91%; meets urgent criteria; send to the emergency room."
+      },
+      requiredKw: [
+        ["หายใจเหนื่อย","เหนื่อย","dyspnea","dyspnoea","shortness of breath","short of breath","breathless","difficulty breathing","respiratory distress"],
+        ["หอบ","asthma"],
+        ["wheez","หวีด"],
+        ["พ่นยา","inhaler","bronchodilator","salbutamol","albuterol","nebuli"]
+      ],
+      nuanceKw: [
+        ["ไม่ตอบสนอง","ไม่ดีขึ้น","not responding","no response","unresponsive","not improv","refractory","not helping"],
+        ["spo2","o2 sat","oxygen saturation"],
+        ["91"],
+        ["urgent","ฉุกเฉิน","emergency"]
+      ]
+    },
+    {
+      id: "c3",
+      tier: "red",
+      diagnosis: { th: "ภาวะช็อกจากการแพ้รุนแรง (Anaphylactic shock)", en: "Anaphylactic shock" },
+      patient: { prefix:"Miss", name:{ th:"นภา แสงทอง", en:"Napa Saengthong" }, age:22, status:"Single", allergicMed:"HasAllergic", smoker:"No" },
+      cc: { th: "หายใจลำบาก ความดันต่ำ หลังถูกผึ้งต่อยเมื่อ 20 นาทีก่อน", en: "Difficulty breathing and low blood pressure after a bee sting 20 minutes ago" },
+      vitalsRaw: { bpSys:60, bpDia:40, hr:140, rr:32, spo2:82, temp:37.0 },
+      flags: { airwayCompromise:true },
+      history: {
+        allergy: { th:"แพ้ยา Penicillin", en:"Penicillin allergy" },
+        meds: { th:"ไม่ได้รับประทานยาประจำ", en:"No regular medication" },
+        pastHx: { th:"ปฏิเสธโรคประจำตัว", en:"No chronic illness" },
+        flag:true
+      },
+      exam: {
+        tongue: { th:"บวม (swollen)", en:"Swollen" },
+        capRefill: { th:"> 4 วินาที", en:"> 4 seconds" },
+        lungs: { th:"Wheeze ทั่วปอด", en:"Diffuse wheeze" },
+        cardiac: { th:"ชีพจรเร็วมาก คลำชีพจรเบาเหมือนเส้นด้าย", en:"Marked tachycardia, thready pulse" }
+      },
+      audio: { seed: 303, lung: "wheeze_diffuse" },
+      inspect: { figs: [
+        { art: "face",
+          title: { th: "ใบหน้าและช่องปาก", en: "Face and mouth" },
+          marks: [
+            { th: "ริมฝีปากบวม", en: "Swollen lips" },
+            { th: "ลิ้นบวม ดันออกมาจนช่องปากแคบ", en: "Swollen tongue pushing out, narrowing the mouth" }
+          ] },
+        { art: "sting",
+          title: { th: "ตำแหน่งที่ถูกผึ้งต่อย", en: "Bee-sting site" },
+          marks: [
+            { th: "จุดที่ถูกต่อย มีเหล็กในค้าง", en: "Sting site with the stinger left in the skin" },
+            { th: "ผิวหนังรอบ ๆ แดงและบวม", en: "Surrounding skin red and swollen" },
+            { th: "ถูกต่อยมาแล้วประมาณ 20 นาที", en: "Stung about 20 minutes ago" }
+          ] }
+      ] },
+      modelCC: {
+        th: "ผู้ป่วยหญิงอายุ 22 ปี มีประวัติแพ้ยา Penicillin มาด้วยหายใจลำบาก ความดันโลหิตต่ำ 60/40 หลังถูกแมลงต่อย 20 นาทีก่อน ตรวจพบลิ้นบวม wheeze ทั่วปอด เข้าเกณฑ์ critical สงสัย anaphylactic shock ส่ง resuscitation ทันที",
+        en: "Female patient, 22, with penicillin allergy, presenting with difficulty breathing and hypotension (60/40) 20 minutes after a bee sting. Swollen tongue and diffuse wheeze; meets critical criteria; suspected anaphylactic shock; send to resuscitation immediately."
+      },
+      requiredKw: [
+        ["หายใจลำบาก","dyspnea","dyspnoea","difficulty breathing","shortness of breath","short of breath","trouble breathing","breathing difficulty","respiratory distress"],
+        ["ความดันต่ำ","ความดันโลหิตต่ำ","hypotension","hypotensive","low blood pressure","low bp"],
+        ["แพ้","allerg"],
+        ["ผึ้ง","แมลงต่อย","bee sting","bee-sting","insect sting","stung","sting"]
+      ],
+      nuanceKw: [
+        ["anaphyla"],
+        ["ทันที","immediate","right away","stat"],
+        ["resuscitation","ช่วยชีวิต"],
+        ["บวม","swell","swollen","angioedema","edema"],
+        ["20 นาที","20 min","20-min","twenty min"]
+      ]
+    }
+  ];
+
+  // Freeze-then-check: compute each case's ground truth from the rule
+  // engine (never adjusted afterward), and record whether it agrees
+  // with the tier the case was authored to represent.
+  CASES.forEach(function(c){
+    var trace = traceSeverity(c.vitalsRaw, c.flags);
+    c.computedSeverity = trace.result;
+    c.computedDestination = suggestDestination(c.computedSeverity);
+    c.ruleTrace = trace;
+    c.agreesWithIntendedTier = (c.computedSeverity === c.tier);
+  });
+
+  // ---------------------------------------------------------------
+  // Persisted progress (per-viewer convenience; safe if unavailable)
+  // ---------------------------------------------------------------
+  // Scoring weights 3:2:1 = severity level : chief complaint : transfer destination (300 total)
+  var PTS = { sev: 150, cc: 100, dest: 50 };
+  var STORAGE_KEY = "triagebay_progress_v2";   // v2: scores are not comparable with the old 150/100/50 = sev/dest/cc split
+  var DEMO_KEY = "triagebay_demo";
+  var demoMode = false;
+  try{ demoMode = localStorage.getItem(DEMO_KEY) === "1"; }catch(e){ /* ignore */ }
+  function loadProgress(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    }catch(e){ return {}; }
+  }
+  function saveProgress(p){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); }catch(e){ /* ignore */ }
+  }
+  var progress = loadProgress();
+
+  function isUnlocked(index){
+    if(index === 0 || demoMode) return true;
+    var prevId = CASES[index-1].id;
+    return !!(progress[prevId] && progress[prevId].passed);
+  }
+
+  // ---------------------------------------------------------------
+  // App state
+  // ---------------------------------------------------------------
+  var state = {
+    currentCase: null,
+    timerHandle: null,
+    elapsedSec: 0,
+    log: [],
+    selectedSeverity: null,
+    lastResult: null,
+    insOpen: {},
+    insViewed: {}
+  };
+  var inspectorIndex = 0;
+  var jsonOpen = false;
+
+  function fmtTime(sec){
+    var m = Math.floor(sec/60), s = sec%60;
+    return (m<10?"0":"")+m+":"+(s<10?"0":"")+s;
+  }
+  function sevLabel(key){
+    return (key === "green" || key === "amber" || key === "red") ? t("sev." + key) : "—";
+  }
+  function destLabel(key){ return key ? t("dest." + key) : "—"; }
+  function el(id){ return document.getElementById(id); }
+
+  // ---------------------------------------------------------------
+  // Language: static text, toggle, re-render
+  // ---------------------------------------------------------------
+  function applyStaticText(){
+    document.documentElement.lang = LANG;
+    document.querySelectorAll("[data-i18n]").forEach(function(n){ n.textContent = t(n.getAttribute("data-i18n")); });
+    document.querySelectorAll("[data-i18n-html]").forEach(function(n){ n.innerHTML = t(n.getAttribute("data-i18n-html")); });
+    document.querySelectorAll("[data-i18n-ph]").forEach(function(n){ n.setAttribute("placeholder", t(n.getAttribute("data-i18n-ph"))); });
+    document.querySelectorAll(".lang-btn").forEach(function(b){
+      b.setAttribute("aria-pressed", b.getAttribute("data-lang") === LANG ? "true" : "false");
+    });
+  }
+
+  function rerenderAll(){
+    applyStaticText();
+    renderCaseGrid();
+    renderHomeTools();
+    renderDestSelect();
+    if(state.currentCase){
+      renderExamHeader();
+      buildInstruments();
+    }
+    renderLog();
+    if(state.lastResult){ renderSummary(); }
+    renderCasePicker();
+    renderInspectorDetail();
+  }
+
+  function setLang(l){
+    if(l !== "th" && l !== "en") return;
+    LANG = l;
+    try{ localStorage.setItem("triagebay_lang", l); }catch(e){ /* ignore */ }
+    rerenderAll();
+  }
+  document.querySelectorAll(".lang-btn").forEach(function(b){
+    b.addEventListener("click", function(){ setLang(b.getAttribute("data-lang")); });
+  });
+
+  // ---------------------------------------------------------------
+  // Tabs / top-level view switching
+  // ---------------------------------------------------------------
+  function showView(id){
+    if(typeof Steth !== "undefined") Steth.stop();
+    document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("active"); });
+    el(id).classList.add("active");
+  }
+  function setActiveTab(name){
+    el("tab-practice").classList.toggle("active", name === "practice");
+    el("tab-inspector").classList.toggle("active", name === "inspector");
+  }
+  el("tab-practice").addEventListener("click", function(){
+    setActiveTab("practice");
+    renderCaseGrid();
+    showView("view-home");
+  });
+  el("tab-inspector").addEventListener("click", function(){
+    setActiveTab("inspector");
+    renderCasePicker();
+    renderInspectorDetail();
+    showView("view-inspector");
+  });
+
+  // ---------------------------------------------------------------
+  // Home / Case Manager
+  // ---------------------------------------------------------------
+  function renderCaseGrid(){
+    var grid = el("case-grid");
+    grid.innerHTML = "";
+    CASES.forEach(function(c, i){
+      var unlocked = isUnlocked(i);
+      var best = progress[c.id] ? progress[c.id].best : null;
+      var card = document.createElement("div");
+      card.className = "case-card" + (unlocked ? "" : " locked");
+      card.innerHTML =
+        '<div class="tier-stripe ' + c.tier + '"></div>' +
+        '<div class="case-top">' +
+          '<span class="tier-pill ' + c.tier + '">' + sevLabel(c.tier) + '</span>' +
+        '</div>' +
+        '<div class="case-title">' + t("card.case", { n: i+1, dx: L(c.diagnosis) }) + '</div>' +
+        '<div class="case-sub">' + t("card.who", { prefix: t("prefix." + c.patient.prefix), name: L(c.patient.name), age: c.patient.age }) + '</div>' +
+        '<div class="case-cc">“' + L(c.cc) + '”</div>' +
+        '<div class="case-foot">' +
+          (best !== null
+            ? '<span class="grade-chip">' + best + ' / 300</span>'
+            : '<span class="lock-note">' + t("card.none") + '</span>') +
+          (unlocked ? '' : '<span class="lock-note">' + t("card.locked") + '</span>') +
+        '</div>';
+      if(unlocked){
+        card.addEventListener("click", function(){ startCase(c); });
+      }
+      grid.appendChild(card);
+    });
+  }
+
+  // ---------------------------------------------------------------
+  // Procedural heart / lung sound generator (also unit-tested in Node)
+  // ---------------------------------------------------------------
+  var TriageSynth = (function(){
+    var module = undefined;   // force the browser branch of the UMD wrapper
+    var self = {};
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.TriageSynth = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var TWO_PI = Math.PI * 2;
+
+  // small deterministic PRNG so a given case always sounds the same
+  function rng(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // RBJ biquad coefficients; type: 'lp' | 'hp' | 'bp'
+  function biquad(type, f0, q, sr) {
+    var w = TWO_PI * f0 / sr, cw = Math.cos(w), sw = Math.sin(w), al = sw / (2 * q);
+    var b0, b1, b2, a0 = 1 + al, a1 = -2 * cw, a2 = 1 - al;
+    if (type === 'lp') { b0 = (1 - cw) / 2; b1 = 1 - cw; b2 = (1 - cw) / 2; }
+    else if (type === 'hp') { b0 = (1 + cw) / 2; b1 = -(1 + cw); b2 = (1 + cw) / 2; }
+    else { b0 = al; b1 = 0; b2 = -al; }
+    return { b0: b0 / a0, b1: b1 / a0, b2: b2 / a0, a1: a1 / a0, a2: a2 / a0 };
+  }
+  function filt(x, c) {
+    var y = new Float32Array(x.length), x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+    for (var i = 0; i < x.length; i++) {
+      var v = c.b0 * x[i] + c.b1 * x1 + c.b2 * x2 - c.a1 * y1 - c.a2 * y2;
+      x2 = x1; x1 = x[i]; y2 = y1; y1 = v; y[i] = v;
+    }
+    return y;
+  }
+  function peak(x) { var m = 0; for (var i = 0; i < x.length; i++) { var a = Math.abs(x[i]); if (a > m) m = a; } return m; }
+  function normalize(x, target) {
+    var p = peak(x); if (p === 0) return x;
+    var g = target / p; for (var i = 0; i < x.length; i++) x[i] *= g; return x;
+  }
+
+  // ------------------------------------------------------------------ heart
+  // One loop = `beats` regular beats. S1 ("lub") then S2 ("dub"); the gap between them
+  // (systole) shortens as the rate rises, so a fast heart sounds like a fast, tight "lub-dub".
+  function heartLoop(o) {
+    var sr = o.sr || 22050, hr = o.hr, beats = o.beats || 6, rand = rng(o.seed || 1);
+    var period = 60 / hr;
+    var systole = 0.33 * Math.sqrt(period);          // Bazett-style: ~0.27 s at 88 bpm, ~0.22 s at 140 bpm
+    var n = Math.round(sr * period * beats);
+    var out = new Float32Array(n);
+    var noise = new Float32Array(n);
+    for (var i = 0; i < n; i++) noise[i] = rand() * 2 - 1;
+    var nLow = filt(noise, biquad('lp', 220, 0.8, sr));
+
+    function thump(startSample, freqs, amps, tau, noiseAmp, gain) {
+      var len = Math.round(sr * tau * 7);
+      for (var j = 0; j < len && startSample + j < n; j++) {
+        var t = j / sr;
+        var attack = Math.min(1, t / 0.006);
+        var env = attack * Math.exp(-t / tau);
+        var s = 0;
+        for (var k = 0; k < freqs.length; k++) s += amps[k] * Math.sin(TWO_PI * freqs[k] * t);
+        s += noiseAmp * nLow[startSample + j] * 3;
+        out[startSample + j] += gain * env * s;
+      }
+    }
+    for (var b = 0; b < beats; b++) {
+      var t0 = Math.round(sr * period * b);
+      var g = 1 + (rand() - 0.5) * 0.14;             // ±7 % beat-to-beat loudness
+      thump(t0, [62, 98, 150], [1, 0.7, 0.35], 0.034, 0.5, g);                       // S1
+      thump(t0 + Math.round(sr * systole), [95, 140, 210], [0.8, 0.6, 0.3], 0.026, 0.4, 0.75 * g); // S2
+    }
+    // stethoscope-like band limit
+    var y = filt(filt(out, biquad('hp', 28, 0.7, sr)), biquad('lp', 380, 0.7, sr));
+    normalize(y, 0.9);
+    return { data: y, sr: sr, seconds: n / sr, period: period, beats: beats, systole: systole };
+  }
+
+  // ------------------------------------------------------------------ lungs
+  // profile: 'clear'         vesicular breath sound, soft expiration
+  //          'wheeze_exp'    clear inspiration + musical expiratory wheeze (prolonged expiration)
+  //          'wheeze_diffuse' wheeze in both phases
+  function lungLoop(o) {
+    var sr = o.sr || 22050, rr = o.rr, cycles = o.cycles || 3, rand = rng(o.seed || 7);
+    var profile = o.profile || 'clear';
+    var ie = o.ie || (profile === 'clear' ? 1.5 : 2.6);    // expiration : inspiration length
+    var cyc = 60 / rr;
+    var ti = cyc / (1 + ie), te = cyc - ti;
+    var nCyc = Math.round(sr * cyc), n = nCyc * cycles;
+    var noise = new Float32Array(n);
+    for (var i = 0; i < n; i++) noise[i] = rand() * 2 - 1;
+    // breath noise: roughly 150 – 900 Hz, a little rough at the top end
+    var br = filt(filt(noise, biquad('hp', 150, 0.7, sr)), biquad('lp', 950, 0.7, sr));
+    var hiss = filt(filt(noise, biquad('hp', 400, 0.7, sr)), biquad('lp', 1700, 0.9, sr));
+    var out = new Float32Array(n);
+
+    var wheeze = profile !== 'clear';
+    // each wheeze = an independent tone that glides slightly and wobbles
+    var tones = wheeze ? [
+      { f: 370, a: 1.0, ph: 0, glide: 0.05, vib: 5.2 },
+      { f: 560, a: 0.7, ph: 0, glide: -0.04, vib: 6.1 },
+      { f: 745, a: 0.35, ph: 0, glide: 0.03, vib: 5.7 }
+    ] : [];
+    if (profile === 'wheeze_diffuse') tones.push({ f: 455, a: 0.6, ph: 0, glide: 0.06, vib: 4.6 });
+
+    for (var c = 0; c < cycles; c++) {
+      var base = c * nCyc;
+      var jitter = 1 + (rand() - 0.5) * 0.10;          // breath-to-breath loudness
+      for (var j = 0; j < nCyc; j++) {
+        var t = j / sr, inInsp = t < ti;
+        var env, tonalEnv;
+        if (inInsp) {
+          var u = t / ti;
+          env = Math.pow(Math.sin(Math.PI * u), 1.3);   // swell and fade
+          tonalEnv = profile === 'wheeze_diffuse' ? 0.55 * Math.pow(Math.sin(Math.PI * u), 1.5) : 0;
+        } else {
+          var v = (t - ti) / te;
+          // vesicular expiration is soft and fades early; with obstruction it is longer and louder
+          env = (wheeze ? 0.55 : 0.30) * Math.pow(Math.sin(Math.PI * Math.min(1, v * (wheeze ? 1.0 : 1.8) )), 1.2) * (wheeze ? 1 : (v < 0.55 ? 1 : 0));
+          tonalEnv = wheeze ? Math.pow(Math.sin(Math.PI * Math.min(1, v * 1.05)), 0.9) : 0;
+        }
+        var x = env * (0.8 * br[base + j] * 4 + 0.35 * hiss[base + j] * 3) * jitter;
+        var ts = 0;
+        if (tonalEnv > 0) {
+          for (var k = 0; k < tones.length; k++) {
+            var T = tones[k];
+            var phase01 = inInsp ? t / ti : (t - ti) / te;
+            var f = T.f * (1 + T.glide * phase01) * (1 + 0.015 * Math.sin(TWO_PI * T.vib * t));
+            T.ph += TWO_PI * f / sr;
+            ts += T.a * Math.sin(T.ph);
+          }
+          x += tonalEnv * ts * 0.55 * jitter;
+        }
+        out[base + j] = x;
+      }
+    }
+    // soft edges so the loop point is silent (envelopes already go to ~0 there)
+    var y = filt(out, biquad('lp', 2200, 0.7, sr));
+    normalize(y, 0.8);
+    return { data: y, sr: sr, seconds: n / sr, cycle: cyc, insp: ti, exp: te, cycles: cycles };
+  }
+
+  return { heartLoop: heartLoop, lungLoop: lungLoop, _rng: rng };
+});
+
+    return self.TriageSynth;
+  })();
+
+  // ---------------------------------------------------------------
+  // Illustrations — schematic SVG drawings (no photos, no external files).
+  // Numbers inside the drawings are language-neutral markers; the matching text lives in
+  // each case's inspect.figs[].marks so it can be shown in Thai or English.
+  // ---------------------------------------------------------------
+  function mk(n, x, y){
+    return '<g><circle cx="' + x + '" cy="' + y + '" r="9" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>' +
+           '<text x="' + x + '" y="' + (y + 4) + '" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent-ink)" font-family="IBM Plex Sans,sans-serif">' + n + '</text></g>';
+  }
+  var ART = {
+    // Case 1 — throat seen with the mouth open: mildly red pharynx and tonsils, no pus
+    throat: function(){
+      return '' +
+        '<ellipse cx="120" cy="96" rx="92" ry="74" fill="#C98585"/>' +                         /* lips */
+        '<ellipse cx="120" cy="96" rx="80" ry="62" fill="#7A2E33"/>' +                         /* mouth cavity */
+        '<path d="M48 92 Q120 14 192 92 Q120 60 48 92 Z" fill="#CF6F68"/>' +                   /* soft palate */
+        '<ellipse cx="120" cy="108" rx="34" ry="26" fill="#C9574F"/>' +                        /* posterior pharyngeal wall */
+        '<g fill="#E58A80"><circle cx="106" cy="112" r="2.4"/><circle cx="118" cy="118" r="2.4"/><circle cx="132" cy="111" r="2.4"/><circle cx="124" cy="104" r="2.2"/><circle cx="110" cy="102" r="2.2"/></g>' + /* mild follicles */
+        '<ellipse cx="78" cy="104" rx="15" ry="25" fill="#D45B52"/>' +                         /* left tonsil */
+        '<ellipse cx="162" cy="104" rx="15" ry="25" fill="#D45B52"/>' +                        /* right tonsil */
+        '<ellipse cx="120" cy="86" rx="8" ry="19" fill="#E48C82"/>' +                          /* uvula */
+        '<path d="M52 150 Q120 118 188 150 Q120 190 52 150 Z" fill="#E39A9A"/>' +             /* tongue */
+        '<path d="M120 130 L120 168" stroke="#CF7F7F" stroke-width="2" stroke-linecap="round"/>' +
+        mk(1, 78, 138) + mk(2, 190, 168);
+    },
+    // Case 2 — seated, leaning forward on the knees (tripod), neck muscles and chest working hard
+    tripod: function(){
+      return '' +
+        '<line x1="14" y1="176" x2="226" y2="176" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>' +
+        '<rect x="48" y="128" width="78" height="9" rx="3" fill="var(--ink-faint)"/>' +                   /* stool seat */
+        '<line x1="56" y1="137" x2="52" y2="176" stroke="var(--ink-faint)" stroke-width="5" stroke-linecap="round"/>' +
+        '<line x1="118" y1="137" x2="122" y2="176" stroke="var(--ink-faint)" stroke-width="5" stroke-linecap="round"/>' +
+        '<g stroke="#8C9A9C" stroke-linecap="round" stroke-linejoin="round" fill="none">' +
+          '<path d="M90 122 L150 126" stroke-width="16"/>' +                                             /* thigh */
+          '<path d="M150 126 L156 172" stroke-width="14"/>' +                                            /* shin */
+          '<path d="M156 172 L176 172" stroke-width="10"/>' +                                            /* foot */
+          '<path d="M90 120 L128 84" stroke-width="30"/>' +                                              /* torso leaning forward */
+          '<path d="M122 90 L146 112 L150 122" stroke-width="11"/>' +                                    /* arm braced on knee */
+        '</g>' +
+        '<circle cx="150" cy="68" r="15" fill="#8C9A9C"/>' +                                              /* head */
+        '<path d="M139 80 L130 92" stroke="var(--red)" stroke-width="2.4" stroke-linecap="round"/>' +   /* neck muscles working */
+        '<path d="M145 83 L137 96" stroke="var(--red)" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<path d="M96 98 l7 4 l-7 4 M92 108 l7 4 l-7 4" stroke="var(--red)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' + /* chest retraction */
+        '<path d="M170 62 q9 3 0 8 M176 58 q13 6 0 16" stroke="var(--ink-faint)" stroke-width="2" fill="none" stroke-linecap="round"/>' + /* laboured breaths */
+        mk(1, 84, 150) + mk(2, 128, 62) + mk(3, 80, 92);
+    },
+    // Case 2 — cross-section of an airway: normal vs asthma
+    airway: function(){
+      var folds = '';
+      for (var i = 0; i < 8; i++){
+        var a = i * Math.PI / 4, a2 = a + Math.PI / 8;
+        folds += (i === 0 ? 'M' : 'L') + (176 + 17 * Math.cos(a)).toFixed(1) + ' ' + (92 + 17 * Math.sin(a)).toFixed(1) +
+                 ' L' + (176 + 8 * Math.cos(a2)).toFixed(1) + ' ' + (92 + 8 * Math.sin(a2)).toFixed(1) + ' ';
+      }
+      return '' +
+        '<circle cx="64" cy="92" r="46" fill="#D98C8C"/>' +                                            /* normal: wall */
+        '<circle cx="64" cy="92" r="35" fill="#E9B0A8"/>' +                                            /* mucosa */
+        '<circle cx="64" cy="92" r="25" fill="#2A1F24"/>' +                                            /* open lumen */
+        '<circle cx="176" cy="92" r="46" fill="#C46A6A"/>' +                                           /* asthma: thickened wall */
+        '<circle cx="176" cy="92" r="35" fill="#D9857F"/>' +                                           /* swollen mucosa */
+        '<path d="' + folds + 'Z" fill="#2A1F24"/>' +                                                  /* narrowed lumen */
+        '<ellipse cx="176" cy="92" rx="6" ry="4" fill="#E3C25B"/>' +                                   /* mucus */
+        mk(1, 64, 160) + mk(2, 176, 160);
+    },
+    // Case 3 — face: swollen lips and swollen tongue
+    face: function(){
+      return '' +
+        '<path d="M58 88 Q58 22 120 20 Q182 22 182 88 Q150 52 120 54 Q90 52 58 88 Z" fill="#4A3B35"/>' +      /* hair */
+        '<ellipse cx="120" cy="100" rx="58" ry="74" fill="#E9B58E"/>' +
+        '<path d="M60 92 Q60 34 120 32 Q180 34 180 92 Q150 58 120 60 Q90 58 60 92 Z" fill="#4A3B35"/>' +
+        '<ellipse cx="97" cy="86" rx="12" ry="6" fill="#F3F0EC"/><ellipse cx="143" cy="86" rx="12" ry="6" fill="#F3F0EC"/>' +
+        '<circle cx="97" cy="86" r="3.4" fill="#3B2B25"/><circle cx="143" cy="86" r="3.4" fill="#3B2B25"/>' +
+        '<path d="M84 76 Q97 70 110 76 M130 76 Q143 70 156 76" stroke="#4A3B35" stroke-width="3" fill="none" stroke-linecap="round"/>' + /* brows */
+        '<path d="M120 90 Q112 112 118 116 Q124 118 128 114" stroke="#C99970" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +   /* nose */
+        '<ellipse cx="120" cy="138" rx="38" ry="22" fill="#C85A62"/>' +                                    /* swollen lips (outer) */
+        '<ellipse cx="120" cy="140" rx="24" ry="13" fill="#5C1F28"/>' +                                    /* mouth opening */
+        '<path d="M92 142 Q120 116 148 142 Q148 168 120 168 Q92 168 92 142 Z" fill="#E58A93"/>' +        /* swollen tongue pushing out */
+        '<path d="M120 130 L120 164" stroke="#C86A74" stroke-width="2.2" stroke-linecap="round"/>' +
+        '<g fill="none" stroke="#9A3B45" stroke-width="2" stroke-linecap="round"><path d="M88 128 q-6 8 0 16"/><path d="M152 128 q6 8 0 16"/></g>' +
+        mk(1, 84, 126) + mk(2, 150, 170);
+    },
+    // Case 3 — forearm with a sting site and a clock showing time since the sting
+    sting: function(){
+      return '' +
+        '<defs><radialGradient id="stGrad" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#C8372D" stop-opacity="0.85"/><stop offset="0.55" stop-color="#E0685A" stop-opacity="0.55"/><stop offset="1" stop-color="#E9B58E" stop-opacity="0"/></radialGradient></defs>' +
+        '<path d="M10 70 Q60 56 120 60 Q190 64 232 54 L232 138 Q190 130 120 134 Q60 138 10 122 Z" fill="#E9B58E"/>' +   /* forearm */
+        '<path d="M10 70 Q60 56 120 60 Q190 64 232 54" stroke="#D69C76" stroke-width="3" fill="none"/>' +
+        '<circle cx="118" cy="98" r="40" fill="url(#stGrad)"/>' +                                                            /* redness and swelling */
+        '<circle cx="118" cy="98" r="14" fill="#D9604A" opacity="0.8"/>' +
+        '<g stroke="#2B2B2B" stroke-linecap="round"><line x1="118" y1="98" x2="132" y2="82" stroke-width="2.6"/><circle cx="134" cy="80" r="3" fill="#2B2B2B"/></g>' + /* stinger left in the skin */
+        '<g transform="translate(200 156)"><circle cx="0" cy="0" r="17" fill="var(--surface)" stroke="var(--ink-soft)" stroke-width="2"/>' +
+          '<line x1="0" y1="0" x2="0" y2="-10" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/>' +
+          '<line x1="0" y1="0" x2="6" y2="4" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/></g>' +
+        mk(1, 86, 74) + mk(2, 150, 124) + mk(3, 170, 156);
+    }
+  };
+  // tighter crops for drawings that do not fill the default 240 x 190 frame
+  var ART_VB = { tripod: "0 38 240 150", airway: "0 36 240 146" };
+
+
+  // ---------------------------------------------------------------
+  // Stethoscope — plays heart / lung sounds synthesised from the case's own HR and RR
+  // ---------------------------------------------------------------
+  var Steth = (function(){
+    var ctx = null, gain = null, analyser = null, src = null;
+    var current = null, raf = 0, canvas = null, cache = {};
+    var volume = 0.8, bars = [];
+
+    function supported(){ return !!(window.AudioContext || window.webkitAudioContext); }
+
+    function ensure(){
+      if(!ctx){
+        var AC = window.AudioContext || window.webkitAudioContext;
+        ctx = new AC();
+        gain = ctx.createGain();
+        gain.gain.value = volume;
+        analyser = ctx.createAnalyser();
+        analyser.fftSize = 1024;
+        gain.connect(analyser);
+        analyser.connect(ctx.destination);
+      }
+      if(ctx.state === "suspended" && ctx.resume){ ctx.resume(); }
+    }
+
+    function bufferFor(c, kind){
+      var key = c.id + ":" + kind;
+      if(!cache[key]){
+        var out;
+        if(kind === "heart"){
+          out = TriageSynth.heartLoop({ hr: c.vitalsRaw.hr, seed: c.audio.seed });
+        }else{
+          out = TriageSynth.lungLoop({ rr: c.vitalsRaw.rr, profile: c.audio.lung, seed: c.audio.seed + 2 });
+        }
+        var buf = ctx.createBuffer(1, out.data.length, out.sr);
+        if(buf.copyToChannel){ buf.copyToChannel(out.data, 0); }
+        else{ buf.getChannelData(0).set(out.data); }
+        cache[key] = buf;
+      }
+      return cache[key];
+    }
+
+    function draw(){
+      if(!canvas || !analyser) return;
+      var w = canvas.width, h = canvas.height, g = canvas.getContext("2d");
+      var data = new Uint8Array(analyser.fftSize);
+      analyser.getByteTimeDomainData(data);
+      var peak = 0;
+      for(var i = 0; i < data.length; i++){ var d = Math.abs(data[i] - 128) / 128; if(d > peak) peak = d; }
+      bars.push(peak);
+      var cols = Math.floor(w / 3);
+      while(bars.length > cols) bars.shift();
+      var cs = getComputedStyle(canvas);
+      g.clearRect(0, 0, w, h);
+      g.fillStyle = cs.getPropertyValue("--accent").trim() || "#2C6E68";
+      for(var k = 0; k < bars.length; k++){
+        var bh = Math.max(2, Math.min(1, bars[k] * 1.6) * h);
+        g.fillRect(w - (bars.length - k) * 3, (h - bh) / 2, 2, bh);
+      }
+      raf = requestAnimationFrame(draw);
+    }
+
+    function clearCanvas(){
+      if(canvas){ var g = canvas.getContext("2d"); g.clearRect(0, 0, canvas.width, canvas.height); }
+    }
+
+    function stop(){
+      if(raf){ cancelAnimationFrame(raf); raf = 0; }
+      if(src){
+        try{ src.stop(); }catch(e){ /* already stopped */ }
+        try{ src.disconnect(); }catch(e){ /* ignore */ }
+        src = null;
+      }
+      current = null;
+      bars = [];
+      clearCanvas();
+    }
+
+    function play(c, kind, cv){
+      if(!supported()) return false;
+      ensure();
+      stop();
+      canvas = cv;
+      src = ctx.createBufferSource();
+      src.buffer = bufferFor(c, kind);
+      src.loop = true;
+      src.connect(gain);
+      src.start();
+      current = kind;
+      draw();
+      return true;
+    }
+
+    function setVolume(v){ volume = v; if(gain) gain.gain.value = v; }
+    document.addEventListener("visibilitychange", function(){ if(document.hidden) stop(); });
+
+    return { supported: supported, play: play, stop: stop, setVolume: setVolume, current: function(){ return current; }, volume: function(){ return volume; } };
+  })();
+
+  function renderSteth(c){
+    if(!Steth.supported()){ return '<div class="free">' + t("steth.unsupported") + '</div>'; }
+    return '<div class="steth">' +
+      '<div class="steth-btns">' +
+        '<button type="button" class="steth-btn" data-kind="lung" aria-pressed="false"><span class="ic">▶</span><span class="lb">' + t("steth.lung") + '</span></button>' +
+        '<button type="button" class="steth-btn" data-kind="heart" aria-pressed="false"><span class="ic">▶</span><span class="lb">' + t("steth.heart") + '</span></button>' +
+      '</div>' +
+      '<canvas class="steth-wave" width="300" height="52" aria-hidden="true"></canvas>' +
+      '<label class="steth-vol"><span>' + t("steth.volume") + '</span><input type="range" min="0" max="100" value="' + Math.round(Steth.volume() * 100) + '" aria-label="' + t("steth.volume") + '"></label>' +
+      '<div class="ins-note">' + t("steth.note", { hr: c.vitalsRaw.hr, rr: c.vitalsRaw.rr }) + '</div>' +
+    '</div>';
+  }
+
+  function bindSteth(panel, c){
+    var box = panel.querySelector(".steth");
+    if(!box) return;
+    var cv = box.querySelector(".steth-wave");
+    var btns = box.querySelectorAll(".steth-btn");
+    function refresh(){
+      btns.forEach(function(b){
+        var on = Steth.current() === b.getAttribute("data-kind");
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+        b.classList.toggle("on", on);
+        b.querySelector(".ic").textContent = on ? "■" : "▶";
+        b.querySelector(".lb").textContent = on ? t("steth.stop") : t(b.getAttribute("data-kind") === "lung" ? "steth.lung" : "steth.heart");
+      });
+    }
+    btns.forEach(function(b){
+      b.addEventListener("click", function(){
+        var kind = b.getAttribute("data-kind");
+        if(Steth.current() === kind){ Steth.stop(); }
+        else{
+          Steth.play(c, kind, cv);
+          var logKey = kind === "lung" ? "log.listenLung" : "log.listenHeart";
+          state.heard = state.heard || {};
+          if(!state.heard[kind]){ state.heard[kind] = true; addLog(logKey); }
+        }
+        refresh();
+      });
+    });
+    box.querySelector("input[type=range]").addEventListener("input", function(e){
+      Steth.setVolume(e.target.value / 100);
+    });
+    refresh();
+  }
+
+  // ---------------------------------------------------------------
+  // Inspection — schematic illustrations of the abnormal findings
+  // ---------------------------------------------------------------
+  function renderLook(c){
+    var figs = (c.inspect && c.inspect.figs) || [];
+    var html = figs.map(function(f){
+      var marks = f.marks.map(function(m, i){
+        return '<li><span class="mkn">' + (i + 1) + '</span><span>' + L(m) + '</span></li>';
+      }).join("");
+      return '<figure class="fig">' +
+        '<figcaption class="fig-title">' + L(f.title) + '</figcaption>' +
+        '<svg viewBox="' + (ART_VB[f.art] || "0 0 240 190") + '" role="img" aria-label="' + L(f.title) + '">' + ART[f.art]() + '</svg>' +
+        '<ul class="fig-marks">' + marks + '</ul>' +
+      '</figure>';
+    }).join("");
+    return '<div class="figs">' + html + '</div><div class="ins-note">' + t("look.disclaimer") + '</div>';
+  }
+
+  // ---------------------------------------------------------------
+  // Exam room
+  // ---------------------------------------------------------------
+  var INSTRUMENTS = [
+    { key:"vitals", render:renderVitals },
+    { key:"history", render:renderHistory },
+    { key:"exam", render:renderExam },
+    { key:"steth", render:renderSteth, bind:bindSteth },
+    { key:"look", render:renderLook },
+    { key:"his", render:renderHIS }
+  ];
+
+  function renderVitals(c){
+    var v = c.vitalsRaw;
+    return rows([
+      [t("row.bp"), v.bpSys + "/" + v.bpDia],
+      [t("row.hr"), v.hr],
+      [t("row.rr"), v.rr],
+      [t("row.spo2"), v.spo2 + "%"],
+      [t("row.temp"), v.temp.toFixed(1) + "°C"]
+    ]);
+  }
+  function renderHistory(c){
+    var h = c.history;
+    return rows([[t("row.allergy"), L(h.allergy)],[t("row.meds"), L(h.meds)],[t("row.pastHx"), L(h.pastHx)]]);
+  }
+  function renderExam(c){
+    var e = c.exam;
+    return rows([
+      [t("row.tongue"), L(e.tongue)],
+      [t("row.cap"), L(e.capRefill)],
+      [t("row.lungs"), L(e.lungs)],
+      [t("row.cardiac"), L(e.cardiac)]
+    ]);
+  }
+  function renderHIS(c){
+    var h = c.history;
+    var flag = h.flag ? '<div class="allergy-flag">' + t("his.alert", { allergy: L(h.allergy) }) + '</div>' : "";
+    return '<div class="free">' + t("his.reg", { time: fmtTime(state.elapsedSec) }) + '</div>' + flag;
+  }
+  function rows(pairs){
+    return pairs.map(function(p){
+      return '<div class="row"><span>'+p[0]+'</span><span>'+p[1]+'</span></div>';
+    }).join("");
+  }
+
+  var DEST_KEYS = ["Resuscitation","Emergency Room","Waiting Room","OPD (Medicine)","OPD (Surgery)","OPD (Orthopedics)"];
+  function renderDestSelect(){
+    var sel = el("dest-select");
+    var cur = sel.value;
+    var html = '<option value="">' + t("dest.select") + '</option>';
+    DEST_KEYS.forEach(function(k){ html += '<option value="' + k + '">' + t("dest." + k) + '</option>'; });
+    sel.innerHTML = html;
+    sel.value = cur;
+  }
+
+  function renderExamHeader(){
+    var c = state.currentCase;
+    if(!c) return;
+    el("ex-name").textContent = t("prefix." + c.patient.prefix) + " " + L(c.patient.name);
+    el("ex-meta").textContent = t("ex.meta", {
+      age: c.patient.age, status: t("status." + c.patient.status), smoker: t("smoker." + c.patient.smoker)
+    });
+    el("ex-cc").textContent = L(c.cc);
+  }
+
+  function buildInstruments(){
+    var c = state.currentCase;
+    if(!c) return;
+    var grid = el("instrument-grid");
+    Steth.stop();
+    grid.innerHTML = "";
+    INSTRUMENTS.forEach(function(ins){
+      var node = document.createElement("div");
+      node.className = "instrument" + (state.insOpen[ins.key] ? " open" : "") + (state.insViewed[ins.key] ? " viewed" : "");
+      node.innerHTML =
+        '<button type="button"><span>' + t("ins." + ins.key) + '</span><span class="status-dot"></span></button>' +
+        '<div class="panel"></div>';
+      var panel = node.querySelector(".panel");
+      if(state.insOpen[ins.key]){ panel.innerHTML = ins.render(c); if(ins.bind) ins.bind(panel, c); }
+      node.querySelector("button").addEventListener("click", function(){
+        var nowOpen = !state.insOpen[ins.key];
+        state.insOpen[ins.key] = nowOpen;
+        node.classList.toggle("open", nowOpen);
+        if(nowOpen){
+          panel.innerHTML = ins.render(c);
+          if(ins.bind) ins.bind(panel, c);
+          if(!state.insViewed[ins.key]){
+            state.insViewed[ins.key] = true;
+            node.classList.add("viewed");
+            addLog("log.open", ins.key);
+          }
+        }
+      });
+      grid.appendChild(node);
+    });
+  }
+
+  function startCase(c){
+    state.currentCase = c;
+    state.log = [];
+    state.selectedSeverity = null;
+    state.elapsedSec = 0;
+    state.insOpen = {};
+    state.insViewed = {};
+    state.heard = {};
+
+    renderExamHeader();
+    buildInstruments();
+    renderLog();
+
+    document.querySelectorAll(".sev-btn").forEach(function(b){ b.classList.remove("selected"); });
+    el("dest-select").value = "";
+    el("cc-input").value = "";
+    el("cc-count").textContent = "0";
+    updateVerifyState();
+
+    setActiveTab("practice");
+    showView("view-exam");
+    startTimer();
+  }
+
+  // log entries store a message key (+ optional instrument key) so they re-translate
+  function addLog(key, insKey){
+    state.log.push({ t: state.elapsedSec, key: key, ins: insKey || null });
+    renderLog();
+    var list = el("log-list");
+    list.scrollTop = list.scrollHeight;
+  }
+  function renderLog(){
+    var list = el("log-list");
+    if(!state.log.length){
+      list.innerHTML = '<div class="log-empty">' + t("exam.logEmpty") + '</div>';
+      return;
+    }
+    list.innerHTML = state.log.map(function(l){
+      var msg = t(l.key, l.ins ? { label: t("ins." + l.ins) } : null);
+      return '<div class="log-entry"><span class="lt">'+fmtTime(l.t)+'</span><span>'+msg+'</span></div>';
+    }).join("");
+  }
+
+  function startTimer(){
+    stopTimer();
+    el("ex-timer").textContent = fmtTime(0);
+    state.timerHandle = setInterval(function(){
+      state.elapsedSec++;
+      el("ex-timer").textContent = fmtTime(state.elapsedSec);
+    }, 1000);
+  }
+  function stopTimer(){
+    if(state.timerHandle){ clearInterval(state.timerHandle); state.timerHandle = null; }
+  }
+
+  el("sev-choices").addEventListener("click", function(e){
+    var btn = e.target.closest(".sev-btn");
+    if(!btn) return;
+    document.querySelectorAll(".sev-btn").forEach(function(b){ b.classList.remove("selected"); });
+    btn.classList.add("selected");
+    state.selectedSeverity = btn.getAttribute("data-sev");
+    updateVerifyState();
+  });
+  el("dest-select").addEventListener("change", updateVerifyState);
+  el("cc-input").addEventListener("input", function(e){
+    el("cc-count").textContent = e.target.value.length;
+    updateVerifyState();
+  });
+
+  function updateVerifyState(){
+    var dest = el("dest-select").value;
+    var cc = el("cc-input").value.trim();
+    var ok = state.selectedSeverity && dest && cc.length > 0;
+    el("verify-btn").disabled = !ok;
+  }
+
+  el("verify-btn").addEventListener("click", function(){
+    submitCase();
+  });
+
+  // ---------------------------------------------------------------
+  // Chief Complaint scoring (keyword heuristic with bilingual synonym
+  // groups — placeholder for a future live-LLM rubric scorer)
+  // ---------------------------------------------------------------
+  function matchGroup(norm, group){
+    return group.some(function(k){ return norm.indexOf(k.toLowerCase()) !== -1; });
+  }
+  function scoreChiefComplaint(text, c){
+    var totalReq = c.requiredKw.length, totalNu = c.nuanceKw.length;
+    if(!text) return { score:0, matchedReq:0, totalReq:totalReq, matchedNu:0, totalNu:totalNu };
+    var norm = text.toLowerCase();
+    var matchedReq = c.requiredKw.filter(function(g){ return matchGroup(norm, g); }).length;
+    var matchedNu = c.nuanceKw.filter(function(g){ return matchGroup(norm, g); }).length;
+    var reqRatio = totalReq ? matchedReq / totalReq : 0;
+    var nuRatio = totalNu ? matchedNu / totalNu : 0;
+    var base = reqRatio * 0.70 * PTS.cc + nuRatio * 0.30 * PTS.cc;
+    var penalty = 0;
+    if(text.length > 600) penalty = 0.20 * PTS.cc;
+    else if(text.length > 400) penalty = 0.10 * PTS.cc;
+    var score = Math.max(0, Math.min(PTS.cc, Math.round(base - penalty)));
+    return { score:score, matchedReq:matchedReq, totalReq:totalReq, matchedNu:matchedNu, totalNu:totalNu };
+  }
+
+  function gradeFor(pct){
+    if(pct >= 0.90) return "A+";
+    if(pct >= 0.85) return "A";
+    if(pct >= 0.80) return "B+";
+    if(pct >= 0.75) return "B";
+    if(pct >= 0.70) return "C+";
+    if(pct >= 0.60) return "C";
+    if(pct >= 0.50) return "D";
+    return "F";
+  }
+
+  function submitCase(){
+    stopTimer();
+    var c = state.currentCase;
+    var dest = el("dest-select").value;
+    var ccText = el("cc-input").value.trim();
+
+    addLog("log.submit");
+
+    var sevCorrect = state.selectedSeverity === c.computedSeverity;
+    var destCorrect = dest === c.computedDestination;
+    var sevPts = sevCorrect ? PTS.sev : 0;
+    var destPts = destCorrect ? PTS.dest : 0;
+    var cc = scoreChiefComplaint(ccText, c);
+    var total = sevPts + destPts + cc.score;
+    var pct = total / 300;
+    var grade = gradeFor(pct);
+    var passed = total >= 150;
+
+    var prev = progress[c.id] || { best:0, passed:false };
+    progress[c.id] = { best: Math.max(prev.best, total), passed: prev.passed || passed };
+    saveProgress(progress);
+
+    state.lastResult = {
+      c:c, sev:state.selectedSeverity, sevCorrect:sevCorrect, destCorrect:destCorrect, dest:dest,
+      sevPts:sevPts, destPts:destPts, cc:cc, total:total, grade:grade,
+      time: state.elapsedSec, ccText:ccText
+    };
+    renderSummary();
+    showView("view-summary");
+  }
+
+  function renderSummary(){
+    var r = state.lastResult;
+    if(!r) return;
+    el("sum-grade").textContent = r.grade;
+    el("sum-total").textContent = r.total;
+    el("sum-time").textContent = fmtTime(r.time);
+
+    var axes = el("axis-results");
+    axes.innerHTML = "";
+
+    axes.appendChild(axisRow(
+      r.sevCorrect, t("sum.ax.sev"),
+      t("sum.pair", { you: sevLabel(r.sev), key: sevLabel(r.c.computedSeverity) }),
+      r.sevPts + " / " + PTS.sev
+    ));
+    axes.appendChild(axisRow(
+      r.cc.score >= PTS.cc / 2, t("sum.ax.cc"),
+      t("sum.ccDetail", { r1: r.cc.matchedReq, r2: r.cc.totalReq, n1: r.cc.matchedNu, n2: r.cc.totalNu }),
+      r.cc.score + " / " + PTS.cc
+    ));
+    axes.appendChild(axisRow(
+      r.destCorrect, t("sum.ax.dest"),
+      t("sum.pair", { you: destLabel(r.dest), key: destLabel(r.c.computedDestination) }),
+      r.destPts + " / " + PTS.dest
+    ));
+
+    el("cc-yours").textContent = r.ccText || t("sum.empty");
+    el("cc-model").textContent = L(r.c.modelCC);
+  }
+
+  function axisRow(correct, name, detail, pts){
+    var div = document.createElement("div");
+    div.className = "axis-result " + (correct ? "correct" : "wrong");
+    div.innerHTML =
+      '<div class="mark">' + (correct ? "✓" : "✕") + '</div>' +
+      '<div class="info"><div class="name">' + name + '</div><div class="detail">' + detail + '</div></div>' +
+      '<div class="pts">' + pts + '</div>';
+    return div;
+  }
+
+  el("btn-retry").addEventListener("click", function(){
+    startCase(state.currentCase);
+  });
+  el("btn-back").addEventListener("click", function(){
+    renderCaseGrid();
+    showView("view-home");
+  });
+  el("btn-inspect").addEventListener("click", function(){
+    inspectorIndex = CASES.indexOf(state.currentCase);
+    if(inspectorIndex < 0) inspectorIndex = 0;
+    setActiveTab("inspector");
+    renderCasePicker();
+    renderInspectorDetail();
+    showView("view-inspector");
+  });
+
+  // ---------------------------------------------------------------
+  // System Inspector
+  // ---------------------------------------------------------------
+  function renderCasePicker(){
+    var wrap = el("inspector-case-picker");
+    wrap.innerHTML = "";
+    CASES.forEach(function(c, i){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "picker-btn" + (i === inspectorIndex ? " active" : "");
+      btn.textContent = t("card.case", { n: i+1, dx: L(c.diagnosis) });
+      btn.addEventListener("click", function(){
+        inspectorIndex = i;
+        renderCasePicker();
+        renderInspectorDetail();
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
+  function traceGroupHtml(group){
+    var label = t("trace.tier." + group.tier);
+    if(!group.conditions.length){
+      return '<div class="trace-group"><div class="tg-head"><span>' + label + '</span><span>' + t("trace.noCond") + '</span></div></div>';
+    }
+    var rowsHtml = group.conditions.map(function(c){
+      return '<div class="trace-cond ' + (c.test ? "hit" : "miss") + '">' +
+        '<span>' + t(c.labelKey) + ' (' + t("trace.actual", { v: c.value }) + ')</span>' +
+        '<span class="tc-mark">' + (c.test ? t("trace.hit") : t("trace.miss")) + '</span></div>';
+    }).join("");
+    return '<div class="trace-group"><div class="tg-head"><span>' + label + '</span><span>' +
+      (group.triggered ? t("trace.concluded") : t("trace.passed")) + '</span></div>' + rowsHtml + '</div>';
+  }
+
+  function renderInspectorDetail(){
+    var c = CASES[inspectorIndex];
+    var box = el("inspector-detail");
+    var html = "";
+    c.ruleTrace.steps.forEach(function(step){ html += traceGroupHtml(step); });
+    html += '<div class="conclusion-line">' + t("insp.conclusion", { sev: sevLabel(c.computedSeverity), dest: destLabel(c.computedDestination) }) + '</div>';
+    html += '<div class="agree-badge ' + (c.agreesWithIntendedTier ? "yes" : "no") + '">' +
+      t(c.agreesWithIntendedTier ? "insp.agreeYes" : "insp.agreeNo", { tier: sevLabel(c.tier) }) +
+      '</div><br>';
+    html += '<button type="button" class="btn-secondary" id="json-toggle-btn">' + t("insp.json") + '</button>';
+    html += '<pre class="json-block' + (jsonOpen ? " open" : "") + '" id="json-block"></pre>';
+    box.innerHTML = html;
+    el("json-block").textContent = JSON.stringify(c, null, 2);
+    el("json-toggle-btn").addEventListener("click", function(){
+      jsonOpen = !jsonOpen;
+      el("json-block").classList.toggle("open", jsonOpen);
+    });
+  }
+
+  // ---------------------------------------------------------------
+  // Home tools: demo mode (open every case) and reset progress — no account needed
+  // ---------------------------------------------------------------
+  var resetArmed = false, resetTimer = null;
+  function renderHomeTools(){
+    var cb = el("demo-mode"), btn = el("reset-progress");
+    if(!cb || !btn) return;
+    cb.checked = demoMode;
+    btn.textContent = t(resetArmed ? "home.resetConfirm" : "home.reset");
+    btn.classList.toggle("armed", resetArmed);
+  }
+  el("demo-mode").addEventListener("change", function(e){
+    demoMode = e.target.checked;
+    try{ localStorage.setItem(DEMO_KEY, demoMode ? "1" : "0"); }catch(err){ /* ignore */ }
+    renderCaseGrid();
+  });
+  el("reset-progress").addEventListener("click", function(){
+    if(!resetArmed){
+      resetArmed = true;
+      resetTimer = setTimeout(function(){ resetArmed = false; renderHomeTools(); }, 4000);
+    }else{
+      clearTimeout(resetTimer);
+      resetArmed = false;
+      progress = {};
+      saveProgress(progress);
+      renderCaseGrid();
+    }
+    renderHomeTools();
+  });
+
+  // ---------------------------------------------------------------
+  // Init
+  // ---------------------------------------------------------------
+  rerenderAll();
+})();
+</script>
+</body>
+</html>
